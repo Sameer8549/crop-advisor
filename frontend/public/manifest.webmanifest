@@ -1,0 +1,9 @@
+{
+  "name": "Crop Advisor",
+  "short_name": "Crop Advisor",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f1e8",
+  "theme_color": "#b8e34f",
+  "icons": []
+}

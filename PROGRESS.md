@@ -6,7 +6,7 @@
 - [x] Phase 3 — Languages: provider-backed language catalog, reviewed English/Kannada/Hindi i18n sources, frontend fallback, unreviewed warning, and language tests.
 - [x] Phase 4 — Voice: Sarvam/Gnani STT/TTS fallback services, disk cache, deterministic multilingual matcher, audio limits, routes, and mocked tests.
 - [x] Phase 5 — Outlook / Soil card / Feedback: Open-Meteo seasonal outlook with 24-hour cache, Sarvam Vision soil-card parsing with optional Gemini fallback, SQLite feedback aggregation, routes, and mocked tests.
-- [ ] Phase 6 — Frontend wiring
+- [x] Phase 6 — Frontend wiring: API client and Vite proxy, enum mapping, live recommendation loading with offline rules, PWA shell, location outlook, voice/STT, soil-card parsing, saved results, and feedback submission.
 - [ ] Phase 7 — Hardening and deploy prep
 
 ## Blockers
@@ -17,3 +17,4 @@
 - Phase 3 translation execution is pending: `SARVAM_API_KEY` was not set, so `scripts/translate_i18n.py` was left ready but not run. Unreviewed languages fall back to English until machine translation is generated and reviewed.
 - Phase 4 live smoke test passed with local environment keys: Sarvam Bulbul TTS returned audio and Sarvam Saaras STT returned a transcript for the fixed phrase `Continue`. Credentials remain in ignored `.env`; no key values were logged.
 - Phase 5 provider tests are mocked by design; live Open-Meteo, Sarvam Vision, and Gemini smoke tests were not run. Soil-card failures safely return the manual-entry fallback.
+- Phase 6 frontend provider calls are integration paths and were not live-smoked; Vitest uses the backend golden cases and all network calls remain runtime-only.

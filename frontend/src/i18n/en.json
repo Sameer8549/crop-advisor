@@ -1,11 +1,51 @@
 {
-  "_meta": {"machine_translated": false, "reviewed": true},
+  "_meta": { "machine_translated": false, "reviewed": true },
   "copy": {
-    "chooseLanguage": "Choose your language", "chooseLanguageHint": "You can change this anytime.", "locationTitle": "Where is your field?", "locationHint": "We use this only to check the rainfall outlook.", "useLocation": "Use my location", "enterManually": "Enter location manually", "state": "State", "district": "District", "village": "Village", "saveLocation": "Use this location", "finding": "Finding your location…", "homeGreeting": "Your field today", "season": "Kharif season", "rainOutlook": "Rainfall outlook", "rainDetail": "Good rain likely this week", "rainfall": "68 mm expected", "findCrop": "Find my crop", "scanCard": "Scan Soil Health Card", "scanHint": "Use your camera", "myFields": "My fields", "fieldsHint": "View saved fields", "voicePrompt": "Say “find my crop”", "listening": "Listening…", "textSize": "Text size", "manualTitle": "Enter your field location", "close": "Close", "changeLanguage": "Change language", "weatherSource": "Sample outlook · Open-Meteo"
+    "chooseLanguage": "Choose your language",
+    "chooseLanguageHint": "You can change this anytime.",
+    "locationTitle": "Where is your field?",
+    "locationHint": "We use this only to check the rainfall outlook.",
+    "useLocation": "Use my location",
+    "enterManually": "Enter location manually",
+    "state": "State",
+    "district": "District",
+    "village": "Village",
+    "saveLocation": "Use this location",
+    "finding": "Finding your location…",
+    "homeGreeting": "Your field today",
+    "season": "Kharif season",
+    "rainOutlook": "Rainfall outlook",
+    "rainDetail": "Good rain likely this week",
+    "rainfall": "68 mm expected",
+    "findCrop": "Find my crop",
+    "scanCard": "Scan Soil Health Card",
+    "scanHint": "Use your camera",
+    "myFields": "My fields",
+    "fieldsHint": "View saved fields",
+    "voicePrompt": "Say “find my crop”",
+    "listening": "Listening…",
+    "textSize": "Text size",
+    "manualTitle": "Enter your field location",
+    "close": "Close",
+    "changeLanguage": "Change language",
+    "weatherSource": "Sample outlook · Open-Meteo"
   },
   "questions": {
-    "questions": ["What kind of soil is in your field?", "Which season are you planting for?", "How much rain will your field get?", "What water can your field use?"],
-    "continue": "Continue", "review": "Review answers", "back": "Back", "speak": "Listen to question", "voice": "Answer by voice", "listening": "Listening…", "denied": "Microphone access is blocked. Choose an answer below.", "transcript": ["Black soil", "Kharif", "Medium rain", "Rainfed only"], "forecast": "From your forecast. Change if you disagree."
+    "questions": [
+      "What kind of soil is in your field?",
+      "Which season are you planting for?",
+      "How much rain will your field get?",
+      "What water can your field use?"
+    ],
+    "continue": "Continue",
+    "review": "Review answers",
+    "back": "Back",
+    "speak": "Listen to question",
+    "voice": "Answer by voice",
+    "listening": "Listening…",
+    "denied": "Microphone access is blocked. Choose an answer below.",
+    "transcript": ["Black soil", "Kharif", "Medium rain", "Rainfed only"],
+    "forecast": "From your forecast. Change if you disagree."
   },
   "notice": "Machine translated, please double check with an expert"
 }

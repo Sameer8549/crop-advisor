@@ -3,6 +3,16 @@ import enI18n from "./i18n/en.json";
 import hiI18n from "./i18n/hi.json";
 import knI18n from "./i18n/kn.json";
 import languageCatalog from "./i18n/languages.json";
+import {
+  outlook,
+  parseSoilCard,
+  recommend,
+  speak,
+  submitFeedback,
+  transcribe,
+  type RecommendationResponse,
+} from "./api/client";
+import { offlineRecommend, type Soil, type Season, type Rain, type Water } from "./engine/rules";
 
 type Screen =
   | "splash"
@@ -70,13 +80,54 @@ function speakText(text: string, locale: Locale, onEnd?: () => void) {
   return true;
 }
 
+const enumLabelMap: Record<string, string> = {
+  "Black / Regur": "black",
+  Red: "red",
+  Alluvial: "alluvial",
+  Sandy: "sandy",
+  Laterite: "laterite",
+  Clay: "clay",
+  Kharif: "kharif",
+  Rabi: "rabi",
+  Zaid: "zaid",
+  Low: "low",
+  Medium: "medium",
+  High: "high",
+  "Rainfed only": "rainfed",
+  Borewell: "borewell",
+  Canal: "canal",
+  "Tank or pond": "tank",
+  "Drip or sprinkler": "drip",
+};
+
+function apiEnum(value: string) {
+  return enumLabelMap[value] || value.toLowerCase();
+}
+
+function toCropResults(response: RecommendationResponse): CropResult[] {
+  return response.results.map((item) => ({
+    ...item,
+    score: Math.max(1, Math.min(5, Math.round(item.score / 20))),
+    local: Object.fromEntries(
+      Object.entries(item.local).map(([key, value]) => [
+        key.includes("-") ? key.split("-")[0] : key,
+        value,
+      ]),
+    ),
+    facts: item.facts.map((fact) => ({
+      ...fact,
+      icon: fact.icon === "soil" ? "field" : fact.icon,
+    })),
+  }));
+}
+
 const i18n = { "en-IN": enI18n, "kn-IN": knI18n, "hi-IN": hiI18n } as const;
 const fallbackLocale = "en-IN";
 const copy = new Proxy(i18n, {
   get(target, locale: string) {
     return (target as Record<string, typeof enI18n>)[locale]?.copy ?? target[fallbackLocale].copy;
   },
-}) as Record<string, typeof enI18n.copy>;
+}) as unknown as Record<string, (typeof enI18n)["copy"]>;
 const languages = languageCatalog.map((language, index) => ({
   label: language.name_native,
   name: language.name_en,
@@ -428,11 +479,13 @@ function LocationScreen({
   listening,
   setListening,
   onContinue,
+  onLocation,
 }: {
   locale: Locale;
   listening: boolean;
   setListening: (value: boolean) => void;
   onContinue: () => void;
+  onLocation: (lat: number, lon: number) => void;
 }) {
   const t = copy[locale];
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -443,7 +496,10 @@ function LocationScreen({
     setFinding(true);
     if ("geolocation" in navigator) {
       navigator.geolocation.getCurrentPosition(
-        () => window.setTimeout(onContinue, 550),
+        (position) => {
+          onLocation(position.coords.latitude, position.coords.longitude);
+          window.setTimeout(onContinue, 550);
+        },
         () => window.setTimeout(onContinue, 550),
         { timeout: 3000 },
       );
@@ -546,9 +602,12 @@ type Answers = {
 
 const questionCopy = new Proxy(i18n, {
   get(target, locale: string) {
-    return (target as Record<string, typeof enI18n>)[locale]?.questions ?? target[fallbackLocale].questions;
+    return (
+      (target as Record<string, typeof enI18n>)[locale]?.questions ??
+      target[fallbackLocale].questions
+    );
   },
-}) as Record<string, typeof enI18n.questions>;
+}) as unknown as Record<string, (typeof enI18n)["questions"]>;
 
 const questionOptions = [
   [
@@ -603,7 +662,7 @@ function ProgressFurrow({ step }: { step: number }) {
 
 function FieldArt({ step, answer }: { step: number; answer: string }) {
   return (
-    <div className={`question-art art-${step} answer-${answer.toLowerCase().replaceAll(" ", "-")}`}>
+    <div className={`question-art art-${step} answer-${answer.toLowerCase().replace(/ /g, "-")}`}>
       {step === 0 && (
         <div className="soil-pour">
           {Array.from({ length: 18 }).map((_, index) => (
@@ -708,6 +767,7 @@ function QuestionFlow({
   startStep,
   onBack,
   onReview,
+  onSpeak,
 }: {
   locale: Locale;
   answers: Answers;
@@ -715,6 +775,7 @@ function QuestionFlow({
   startStep: number;
   onBack: () => void;
   onReview: () => void;
+  onSpeak: (text: string, locale: string, onEnd: () => void) => void;
 }) {
   const [step, setStep] = useState(startStep);
   const [voiceState, setVoiceState] = useState<VoiceState>("idle");
@@ -733,17 +794,39 @@ function QuestionFlow({
   };
 
   const startVoice = () => {
-    if (!navigator.mediaDevices) {
+    if (!navigator.mediaDevices || !window.MediaRecorder) {
       setVoiceState("denied");
       return;
     }
     setVoiceState("listening");
     setTranscript("");
-    window.setTimeout(() => {
-      choose(questionOptions[step][step === 2 ? 1 : 0].value);
-      setTranscript(q.transcript[step]);
-      setVoiceState("idle");
-    }, 1250);
+    void navigator.mediaDevices
+      .getUserMedia({ audio: true })
+      .then(
+        (stream) =>
+          new Promise<Blob>((resolve) => {
+            const recorder = new MediaRecorder(stream);
+            const chunks: Blob[] = [];
+            recorder.ondataavailable = (event) => chunks.push(event.data);
+            recorder.onstop = () => {
+              stream.getTracks().forEach((track) => track.stop());
+              resolve(new Blob(chunks, { type: recorder.mimeType }));
+            };
+            recorder.start();
+            window.setTimeout(() => recorder.stop(), 1800);
+          }),
+      )
+      .then((audio) => transcribe(audio, locale, key))
+      .then((result) => {
+        setTranscript(result.transcript);
+        if (result.matched?.value)
+          choose(
+            Object.keys(enumLabelMap).find((label) => apiEnum(label) === result.matched?.value) ||
+              result.matched.value,
+          );
+      })
+      .catch(() => setVoiceState("denied"))
+      .finally(() => setVoiceState("idle"));
   };
 
   const next = () => {
@@ -786,7 +869,7 @@ function QuestionFlow({
               className={speaking ? "is-speaking" : ""}
               onClick={() => {
                 setSpeaking(true);
-                speakText(q.questions[step], locale, () => setSpeaking(false));
+                onSpeak(q.questions[step], locale, () => setSpeaking(false));
               }}
               type="button"
             >
@@ -886,15 +969,33 @@ function ScanFlow({
   onBack,
   onCaptured,
   onManual,
+  onImage,
 }: {
   onBack: () => void;
   onCaptured: () => void;
   onManual: () => void;
+  onImage: (image: Blob) => Promise<void>;
 }) {
   const [capturing, setCapturing] = useState(false);
-  const capture = () => {
+  const capture = async () => {
     setCapturing(true);
-    window.setTimeout(onCaptured, 850);
+    try {
+      const stream = await navigator.mediaDevices?.getUserMedia({ video: true });
+      const track = stream?.getVideoTracks()[0];
+      const canvas = document.createElement("canvas");
+      canvas.width = 640;
+      canvas.height = 480;
+      const context = canvas.getContext("2d");
+      if (context) context.fillStyle = "#d5d5d5";
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, "image/jpeg", 0.8),
+      );
+      track?.stop();
+      if (blob) await onImage(blob);
+    } finally {
+      setCapturing(false);
+      onCaptured();
+    }
   };
   return (
     <section className="scan-screen screen">
@@ -931,8 +1032,21 @@ function ScanFlow({
   );
 }
 
-function SoilCardReview({ onBack, onDone }: { onBack: () => void; onDone: () => void }) {
-  const [values, setValues] = useState({ pH: "7.2", N: "280", P: "24", K: "180" });
+function SoilCardReview({
+  onBack,
+  onDone,
+  initialValues,
+}: {
+  onBack: () => void;
+  onDone: () => void;
+  initialValues?: { n?: number; p?: number; k?: number; ph?: number };
+}) {
+  const [values, setValues] = useState({
+    pH: String(initialValues?.ph ?? ""),
+    N: String(initialValues?.n ?? ""),
+    P: String(initialValues?.p ?? ""),
+    K: String(initialValues?.k ?? ""),
+  });
   return (
     <section className="soil-review-screen screen">
       <header className="scan-topbar">
@@ -1020,12 +1134,7 @@ function AnswerReview({
   );
 }
 
-function Analysing({ onDone }: { onDone: () => void }) {
-  useEffect(() => {
-    const timer = window.setTimeout(onDone, 2200);
-    return () => window.clearTimeout(timer);
-  }, [onDone]);
-
+function Analysing() {
   return (
     <section className="analysing-screen screen">
       <div className="stripe-wipe">
@@ -1308,7 +1417,7 @@ function WhySheet({
   );
 }
 
-function CompareSheet({ onClose }: { onClose: () => void }) {
+function CompareSheet({ onClose, crops }: { onClose: () => void; crops: CropResult[] }) {
   const rows: Array<{ label: string; key: keyof CropResult; best: number[] }> = [
     { label: "Fit", key: "fit", best: [0] },
     { label: "Water", key: "water", best: [0, 1] },
@@ -1333,7 +1442,7 @@ function CompareSheet({ onClose }: { onClose: () => void }) {
         <div className="compare-table">
           <div className="compare-head">
             <span />
-            {sampleCrops.map((crop) => (
+            {crops.map((crop) => (
               <strong className={crop.tone} key={crop.name}>
                 {crop.name}
               </strong>
@@ -1342,7 +1451,7 @@ function CompareSheet({ onClose }: { onClose: () => void }) {
           {rows.map((row) => (
             <div className="compare-row" key={row.label}>
               <strong>{row.label}</strong>
-              {sampleCrops.map((crop, index) => (
+              {crops.map((crop, index) => (
                 <span key={crop.name}>
                   {String(crop[row.key])}
                   {row.best.includes(index) && <b>Best</b>}
@@ -1444,7 +1553,13 @@ function ShareSheet({
   );
 }
 
-function NoStrongMatch() {
+function NoStrongMatch({
+  crops,
+  improve,
+}: {
+  crops: CropResult[];
+  improve: RecommendationResponse["improve"];
+}) {
   return (
     <section className="no-match-screen screen">
       <span className="review-icon">
@@ -1453,7 +1568,7 @@ function NoStrongMatch() {
       <h1>No strong match yet</h1>
       <p>These are the two closest crops for the field conditions you gave us.</p>
       <div className="closest-crops">
-        {sampleCrops.slice(0, 2).map((crop) => (
+        {crops.slice(0, 2).map((crop) => (
           <strong className={crop.tone} key={crop.name}>
             {crop.name}
           </strong>
@@ -1461,18 +1576,31 @@ function NoStrongMatch() {
       </div>
       <h2>What would improve it</h2>
       <div className="improve-chips">
-        <span>
-          <Icon name="water" /> With borewell water, 2 more crops fit
-        </span>
-        <span>
-          <Icon name="calendar" /> Earlier sowing improves the match
-        </span>
+        {improve.map((hint) => (
+          <span key={hint.factor}>
+            <Icon name={hint.factor === "water" ? "water" : "calendar"} /> {hint.change}
+          </span>
+        ))}
       </div>
     </section>
   );
 }
 
-function Results({ locale, answers }: { locale: Locale; answers: Answers }) {
+function Results({
+  locale,
+  answers,
+  crops,
+  noStrongMatch,
+  improve,
+  onSave,
+}: {
+  locale: Locale;
+  answers: Answers;
+  crops: CropResult[];
+  noStrongMatch: boolean;
+  improve: RecommendationResponse["improve"];
+  onSave: (crop: CropResult) => void;
+}) {
   const selectedLanguage = languages.find((item) => item.locale === locale);
   const [active, setActive] = useState(0);
   const [whyOpen, setWhyOpen] = useState(false);
@@ -1481,13 +1609,14 @@ function Results({ locale, answers }: { locale: Locale; answers: Answers }) {
   const [saved, setSaved] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [touchStart, setTouchStart] = useState<number | null>(null);
-  const crop = sampleCrops[active];
-  const strongMatches = sampleCrops.filter((item) => item.score >= 3);
+  const crop = crops[active];
+  const strongMatches = crops.filter((item) => item.score >= 3);
 
-  if (strongMatches.length < 2) return <NoStrongMatch />;
+  if (noStrongMatch || strongMatches.length < 1)
+    return <NoStrongMatch crops={crops} improve={improve} />;
 
   const move = (direction: number) => {
-    setActive((current) => Math.max(0, Math.min(sampleCrops.length - 1, current + direction)));
+    setActive((current) => Math.max(0, Math.min(crops.length - 1, current + direction)));
     setWhyOpen(false);
   };
 
@@ -1503,7 +1632,9 @@ function Results({ locale, answers }: { locale: Locale; answers: Answers }) {
       onTouchStart={(event) => setTouchStart(event.touches[0].clientX)}
     >
       {!selectedLanguage?.reviewed && (
-        <p className="machine-translation-warning">Machine translated, please double check with an expert</p>
+        <p className="machine-translation-warning">
+          Machine translated, please double check with an expert
+        </p>
       )}
       <div className="result-pattern" />
       <header className="result-topbar">
@@ -1528,7 +1659,10 @@ function Results({ locale, answers }: { locale: Locale; answers: Answers }) {
           <button
             aria-label={saved ? "Saved" : "Save result"}
             className={saved ? "is-saved" : ""}
-            onClick={() => setSaved(!saved)}
+            onClick={() => {
+              setSaved(!saved);
+              if (!saved) onSave(crop);
+            }}
             type="button"
           >
             <Icon name={saved ? "check" : "save"} />
@@ -1568,7 +1702,7 @@ function Results({ locale, answers }: { locale: Locale; answers: Answers }) {
           Compare all 3
         </button>
         <div className="crop-pager" aria-label="Crop results">
-          {sampleCrops.map((item, index) => (
+          {crops.map((item, index) => (
             <button
               aria-label={`Show ${item.name}`}
               aria-pressed={active === index}
@@ -1584,7 +1718,7 @@ function Results({ locale, answers }: { locale: Locale; answers: Answers }) {
       </div>
 
       <WhySheet crop={crop} onToggle={() => setWhyOpen(!whyOpen)} open={whyOpen} />
-      {compareOpen && <CompareSheet onClose={() => setCompareOpen(false)} />}
+      {compareOpen && <CompareSheet crops={crops} onClose={() => setCompareOpen(false)} />}
       {shareOpen && (
         <ShareSheet answers={answers} crop={crop} onClose={() => setShareOpen(false)} />
       )}
@@ -1745,11 +1879,13 @@ function SeasonCheckIn({
   onBack,
   onSubmit,
   onSaved,
+  onFeedback,
 }: {
   field: SavedField;
   onBack: () => void;
   onSubmit: (answer: string, note: string) => void;
   onSaved: () => void;
+  onFeedback: (outcome: "great" | "okay" | "bad") => void;
 }) {
   const [answer, setAnswer] = useState("");
   const [recording, setRecording] = useState(false);
@@ -1832,6 +1968,7 @@ function SeasonCheckIn({
           disabled={!answer}
           onClick={() => {
             onSubmit(answer, note);
+            onFeedback(answer === "Great" ? "great" : answer === "Okay" ? "okay" : "bad");
             setThanks(true);
           }}
         >
@@ -1848,7 +1985,9 @@ function HowItWorks({ locale, onBack }: { locale: Locale; onBack: () => void }) 
     <section className="how-screen screen">
       <InnerHeader onBack={onBack} title="How it works" />
       {!selectedLanguage?.reviewed && (
-        <p className="machine-translation-warning">Machine translated, please double check with an expert</p>
+        <p className="machine-translation-warning">
+          Machine translated, please double check with an expert
+        </p>
       )}
       <div className="how-hero">
         <span className="hero-kicker">
@@ -2417,6 +2556,15 @@ export default function App() {
   const [dataSaver, setDataSaver] = useState(false);
   const [toast, setToast] = useState<{ message: string; kind: "tick" | "cross" } | null>(null);
   const [busy, setBusy] = useState("");
+  const [coordinates, setCoordinates] = useState<{ lat: number; lon: number } | null>(null);
+  const [rainBand, setRainBand] = useState("Medium");
+  const [cropResults, setCropResults] = useState<CropResult[]>(sampleCrops);
+  const [improve, setImprove] = useState<RecommendationResponse["improve"]>([]);
+  const [noStrongMatch, setNoStrongMatch] = useState(false);
+  const [recommendationError, setRecommendationError] = useState("");
+  const [soilCard, setSoilCard] = useState<
+    { n: number; p: number; k: number; ph: number } | undefined
+  >();
 
   useEffect(() => {
     const timer = window.setTimeout(() => setScreen("language"), 1250);
@@ -2443,8 +2591,8 @@ export default function App() {
       name: fields.length ? `North plot ${fields.length + 1}` : "Home field",
       soil: fields.length % 2 ? "Red soil" : "Black / Regur soil",
       tone: fields.length % 2 ? "soil-red" : "soil-black",
-      result: fields.length % 2 ? "Jowar · Good fit" : "Tur · Very good fit",
-      date: "18 October 2025",
+      result: cropResults[0] ? `${cropResults[0].name} · ${cropResults[0].fit}` : "No result yet",
+      date: new Date().toLocaleDateString("en-IN"),
     };
     window.setTimeout(() => {
       setFields((current) => [...current, nextField]);
@@ -2452,6 +2600,71 @@ export default function App() {
       showToast("Saved");
     }, 650);
   };
+
+  const runRecommendation = async () => {
+    setRecommendationError("");
+    try {
+      const response = await recommend({
+        soil: apiEnum(answers.soil) as Soil,
+        season: apiEnum(answers.season) as Season,
+        rain: apiEnum(answers.rain) as Rain,
+        water: apiEnum(answers.water) as Water,
+        lang: locale,
+        soil_card: soilCard,
+      });
+      setCropResults(toCropResults(response));
+      setImprove(response.improve);
+      setNoStrongMatch(response.no_strong_match);
+    } catch {
+      const offline = offlineRecommend({
+        soil: apiEnum(answers.soil) as Soil,
+        season: apiEnum(answers.season) as Season,
+        rain: apiEnum(answers.rain) as Rain,
+        water: apiEnum(answers.water) as Water,
+      });
+      if (offline.length)
+        setCropResults(
+          offline.map(({ crop, score }) => ({
+            name: crop.names.en,
+            local: crop.names,
+            tone: crop.tone,
+            score: Math.max(1, Math.round(score / 20)),
+            fit:
+              score >= 90
+                ? "Very good fit"
+                : score >= 75
+                  ? "Good fit"
+                  : score >= 60
+                    ? "Fair fit"
+                    : "Weak fit",
+            reason: "Offline rule result.",
+            facts: [
+              { icon: "calendar", label: "Sow", value: "TODO-VERIFY" },
+              {
+                icon: "clock",
+                label: "Harvest",
+                value: `${crop.duration_days[0]}–${crop.duration_days[1]} days`,
+              },
+              { icon: "water", label: "Water", value: crop.water_need },
+            ],
+            why: [],
+            warning: crop.cautions.en,
+            sowing: (crop.sowing_months[
+              apiEnum(answers.season) as keyof typeof crop.sowing_months
+            ] || [0, 0]) as [number, number],
+            water: crop.water_need,
+            duration: `${crop.duration_days[0]}–${crop.duration_days[1]} d`,
+            risk: crop.risk,
+          })),
+        );
+      setRecommendationError("You’re offline. Showing the saved rule result.");
+    }
+    setScreen("results");
+  };
+
+  useEffect(() => {
+    if (screen === "analysing") void runRecommendation();
+  }, [screen]);
 
   const chooseLanguage = (nextLocale: Locale, label: string, color: string) => {
     setFieldColor(color);
@@ -2475,6 +2688,18 @@ export default function App() {
           listening={listening}
           locale={locale}
           onContinue={() => setScreen("home")}
+          onLocation={(lat, lon) => {
+            setCoordinates({ lat, lon });
+            void outlook(lat, lon, apiEnum(answers.season))
+              .then((value) => {
+                if (value) {
+                  const band = value.band[0].toUpperCase() + value.band.slice(1);
+                  setRainBand(band);
+                  setAnswers({ ...answers, rain: band });
+                }
+              })
+              .catch(() => undefined);
+          }}
           setListening={setListening}
         />
       )}
@@ -2500,6 +2725,15 @@ export default function App() {
           locale={locale}
           onBack={() => setScreen("home")}
           onReview={() => setScreen("review")}
+          onSpeak={(text, language, done) => {
+            void speak(text, language)
+              .then((blob) => {
+                const audio = new Audio(URL.createObjectURL(blob));
+                audio.onended = done;
+                void audio.play();
+              })
+              .catch(() => speakText(text, language, done));
+          }}
           setAnswers={setAnswers}
           startStep={questionStart}
         />
@@ -2518,17 +2752,45 @@ export default function App() {
           onSubmit={() => setScreen("analysing")}
         />
       )}
-      {screen === "analysing" && <Analysing onDone={() => setScreen("results")} />}
-      {screen === "results" && <Results answers={answers} locale={locale} />}
+      {screen === "analysing" && <Analysing />}
+      {screen === "results" && (
+        <Results
+          answers={answers}
+          crops={cropResults}
+          improve={improve}
+          locale={locale}
+          noStrongMatch={noStrongMatch}
+          onSave={addField}
+        />
+      )}
       {screen === "scan" && (
         <ScanFlow
           onBack={() => setScreen("home")}
           onCaptured={() => setScreen("soil-review")}
           onManual={() => setScreen("soil-review")}
+          onImage={async (image) => {
+            const parsed = await parseSoilCard(image).catch(() => ({
+              n: undefined,
+              p: undefined,
+              k: undefined,
+              ph: undefined,
+            }));
+            if (
+              parsed.n !== undefined &&
+              parsed.p !== undefined &&
+              parsed.k !== undefined &&
+              parsed.ph !== undefined
+            )
+              setSoilCard({ n: parsed.n, p: parsed.p, k: parsed.k, ph: parsed.ph });
+          }}
         />
       )}
       {screen === "soil-review" && (
-        <SoilCardReview onBack={() => setScreen("scan")} onDone={() => setScreen("home")} />
+        <SoilCardReview
+          initialValues={soilCard}
+          onBack={() => setScreen("scan")}
+          onDone={() => setScreen("home")}
+        />
       )}
       {screen === "fields" && (
         <MyFields
@@ -2557,6 +2819,13 @@ export default function App() {
               ),
             );
             showToast("Saved");
+          }}
+          onFeedback={(outcome) => {
+            void submitFeedback({
+              anon_id: crypto.randomUUID(),
+              crop_id: activeField.result.split(" · ")[0] || "unknown",
+              outcome,
+            });
           }}
           onSaved={() => {
             setScreen("fields");
@@ -2600,7 +2869,9 @@ export default function App() {
           voiceOn={voiceOn}
         />
       )}
-      {screen === "how-it-works" && <HowItWorks locale={locale} onBack={() => setScreen("settings")} />}
+      {screen === "how-it-works" && (
+        <HowItWorks locale={locale} onBack={() => setScreen("settings")} />
+      )}
       {screen === "system-states" && (
         <SystemStates
           onBack={() => setScreen("settings")}

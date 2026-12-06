@@ -90,7 +90,7 @@ test.describe("mobile layout matrix", () => {
         path: `e2e/screenshots/${testInfo.project.name}-${width}x${height}-home.png`,
         fullPage: true,
       });
-      await page.getByRole("button", { name: /find a crop/i }).click();
+      await page.getByRole("button", { name: "Find my crop", exact: true }).click();
       await assertMobileQuality(page, `${testInfo.project.name} ${width}x${height} questions`);
       await page.screenshot({
         path: `e2e/screenshots/${testInfo.project.name}-${width}x${height}-questions.png`,

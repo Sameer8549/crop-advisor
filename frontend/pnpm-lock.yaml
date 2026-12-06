@@ -8,6 +8,39 @@ importers:
 
   .:
     dependencies:
+      '@fontsource-variable/anek-bangla':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/anek-devanagari':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/anek-gujarati':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/anek-gurmukhi':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/anek-kannada':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/anek-latin':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/anek-malayalam':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/anek-odia':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/anek-tamil':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/anek-telugu':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/noto-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
       react:
         specifier: ^19.0.0
         version: 19.2.4
@@ -71,6 +104,39 @@ packages:
 
   '@emnapi/wasi-threads@1.2.2':
     resolution: {integrity: sha512-c95qOXkHdydNKhscBTebqEC1CVAZpyqOfVfBzQ1qgzyl3gfeldUjIggDbIZgDKsHLgnsM+igH7TJ/eAasaVuMA==}
+
+  '@fontsource-variable/anek-bangla@5.3.1':
+    resolution: {integrity: sha512-kSHmEFRDcEFzOrytG9kNvt7nhTd3bEKVlzG1BrlfD05/GaRU9j6zW/9DRps/JK7tMSA+KwXnPOHmS2/XcPg2Lg==}
+
+  '@fontsource-variable/anek-devanagari@5.3.1':
+    resolution: {integrity: sha512-TAYw8B7lqxYo58dq+ZXhyeq5m4v9f8afSSsjDdpyItmzZ2nKqcAOQHY2FlZ+Mm2zPgWVtBY8mjO3CznsYE99nA==}
+
+  '@fontsource-variable/anek-gujarati@5.3.1':
+    resolution: {integrity: sha512-+ja0mydrxJYap9z6QmyTf2XonaUUp/uojhhdPhhisTUmmlTFIcU9i/I98tXuq0UYjB1TTZ6ic+qKbaHNqL9JZw==}
+
+  '@fontsource-variable/anek-gurmukhi@5.3.1':
+    resolution: {integrity: sha512-f/mKNq7hPUFB+6cAH4On14uLuuUkmqGBWIPWZLz5sfvOxEsI7WaHzCD66XLi3Ddzxee9p9aUPAjSsBOJNhNKug==}
+
+  '@fontsource-variable/anek-kannada@5.3.1':
+    resolution: {integrity: sha512-keIk/5fZBdKM4moHNy+06iGHBxPyy/eJtt5rjhV+BSEeFoNrVwe8grSmzWDxf1qzXLlyL0BAfs9IuY0Ku3NT3Q==}
+
+  '@fontsource-variable/anek-latin@5.3.1':
+    resolution: {integrity: sha512-lDmFd9E4p4hd9d7gB/2MTGTHrXElLiT/uJQ/tVaBCGjA7A95l00i3DusqIStikvd+f7+J3cvwIMEwa1JXT51Yw==}
+
+  '@fontsource-variable/anek-malayalam@5.3.1':
+    resolution: {integrity: sha512-asuHZG22o31GyxZeotfkZLt0LqvJq+5x9x7Pc9wKIAY8JTd3PhG10sLcruosVrAM/XEI3rE9zYTWCoKeH/kplQ==}
+
+  '@fontsource-variable/anek-odia@5.3.1':
+    resolution: {integrity: sha512-i5yIYTvZMhrdP2IRxgTRAWNRIKzrs57Qu5FD0w/rtLRkFNpUGGzPym7SmcTSsC2kGkISTSMVKQyzMb6crEcUQw==}
+
+  '@fontsource-variable/anek-tamil@5.3.1':
+    resolution: {integrity: sha512-jsGB3gI2Jyq1jEtgdGyFaeEVFrgqXPgk1Rlyu2bjY7iCf9x/pQlcPHeqPK0sCcS6BU5nvsapLAJ5mi1GQ1huOQ==}
+
+  '@fontsource-variable/anek-telugu@5.3.1':
+    resolution: {integrity: sha512-1VwrxdTOP5SnfwaYhrOncEX6J+AufjSPr03CBzNB5ndUD6fhxHHaDqTAtuRpIgs0GAM+tHqdq45P9Et97+2V9A==}
+
+  '@fontsource-variable/noto-sans@5.3.1':
+    resolution: {integrity: sha512-0gTcGz9cgdVkek5D/eg611+2tb+cksWMBU76i/FJZmBIUraTDUDJKRiyxWGneubCbOUY1aQURcNzvzMFJBvQug==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -799,6 +865,28 @@ snapshots:
     dependencies:
       tslib: 2.8.1
     optional: true
+
+  '@fontsource-variable/anek-bangla@5.3.1': {}
+
+  '@fontsource-variable/anek-devanagari@5.3.1': {}
+
+  '@fontsource-variable/anek-gujarati@5.3.1': {}
+
+  '@fontsource-variable/anek-gurmukhi@5.3.1': {}
+
+  '@fontsource-variable/anek-kannada@5.3.1': {}
+
+  '@fontsource-variable/anek-latin@5.3.1': {}
+
+  '@fontsource-variable/anek-malayalam@5.3.1': {}
+
+  '@fontsource-variable/anek-odia@5.3.1': {}
+
+  '@fontsource-variable/anek-tamil@5.3.1': {}
+
+  '@fontsource-variable/anek-telugu@5.3.1': {}
+
+  '@fontsource-variable/noto-sans@5.3.1': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:

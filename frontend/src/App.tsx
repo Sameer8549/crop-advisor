@@ -2457,7 +2457,7 @@ function Home({
         <header className="home-topbar">
           <Logo light />
           <div className="utility-chips">
-            <button aria-label={t.changeLanguage} onClick={onLanguage} type="button">
+            <button aria-label={`${t.changeLanguage}: ${languageLabel}`} onClick={onLanguage} type="button">
               <Icon name="language" size={18} />
               <span>{languageLabel}</span>
             </button>

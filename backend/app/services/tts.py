@@ -70,12 +70,15 @@ def _sarvam_speak(text: str, lang: str, voice: str) -> bytes:
 def _gnani_speak(text: str, lang: str, voice: str) -> bytes:
     if lang not in GNANI_LANGUAGES:
         raise ValueError("unsupported Gnani language")
+    # Sarvam and Gnani use different voice catalogs. Keep the existing Sarvam
+    # default for compatibility, but map it to the documented Timbre v3 voice.
+    gnani_voice = "Shivani" if voice == "shubh_enhi_ads" else voice
     response = httpx.post(
         GNANI_URL,
         headers={"X-API-Key-ID": os.environ["GNANI_API_KEY"]},
         json={
             "text": text,
-            "voice": voice,
+            "voice": gnani_voice,
             "model": "timbre-v3.0",
             "language": lang,
             "audio_config": {"sample_rate": 48000, "container": "wav"},

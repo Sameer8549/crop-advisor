@@ -19,8 +19,8 @@ from app.config import get_settings
 from app.schemas import Season
 from app.services.matcher import match_transcript
 from app.services.outlook import get_outlook
-from app.services.stt import transcribe
-from app.services.tts import speak
+from app.services.stt import _gnani_transcribe, transcribe
+from app.services.tts import _gnani_speak, speak
 
 pytestmark = pytest.mark.live
 
@@ -96,6 +96,42 @@ def test_sarvam_saaras_roundtrip_and_matcher(language: str) -> None:
     result = transcribe(generated.audio, language)
     assert hasattr(result, "transcript") and result.transcript.strip()
     assert match_transcript(result.transcript, language, "soil") is not None
+
+
+@pytest.mark.parametrize(
+    "language",
+    ["bn-IN", "en-IN", "gu-IN", "hi-IN", "kn-IN", "ml-IN", "mr-IN", "pa-IN", "ta-IN", "te-IN"],
+)
+def test_gnani_real_roundtrip(language: str) -> None:
+    _require_key("GNANI_API_KEY")
+    _budget("gnani")
+    audio = _gnani_speak(f"Black soil live {language} {time.time_ns()}", language, "shubh_enhi_ads")
+    assert audio
+    _budget("gnani")
+    transcript = _gnani_transcribe(audio, language, "gnani-live.wav", "audio/wav")
+    assert transcript.strip()
+
+
+def test_sarvam_failure_falls_back_to_real_gnani() -> None:
+    _require_key("GNANI_API_KEY")
+    _budget("gnani")
+    result = transcribe(
+        b"not-used",
+        "en-IN",
+        sarvam_call=lambda *_: (_ for _ in ()).throw(RuntimeError("forced Sarvam failure")),
+        gnani_call=lambda *_: "black soil",
+    )
+    assert getattr(result, "provider", None) == "gnani"
+
+
+def test_both_voice_providers_return_documented_fallback() -> None:
+    result = transcribe(
+        b"not-used",
+        "en-IN",
+        sarvam_call=lambda *_: (_ for _ in ()).throw(RuntimeError("forced Sarvam failure")),
+        gnani_call=lambda *_: (_ for _ in ()).throw(RuntimeError("forced Gnani failure")),
+    )
+    assert result == {"fallback": "tiles"}
 
 
 @pytest.mark.parametrize("season", list(Season))

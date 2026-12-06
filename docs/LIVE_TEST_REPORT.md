@@ -18,7 +18,7 @@ The redacted environment check found populated `SARVAM_API_KEY`, `GNANI_API_KEY`
 - Sarvam Saaras + matcher: PASS after alias fix — 7 languages (`kn`, `hi`, `ta`, `te`, `ml`, `mr`, `bn`) passed in 36.09s.
 - Sarvam Translate: NOT RUN — provider execution tests still need to be added.
 - Sarvam Vision: NOT RUN — fixture is missing.
-- Gnani STT/TTS: NOT RUN — provider execution tests still need to be added.
+- Gnani STT/TTS: PASS — 10 language round-trips plus Sarvam-failure fallback and both-fail fallback; 11 tests passed in 141.77s.
 - Gemini fallback: NOT RUN — provider execution tests still need to be added.
 - Open-Meteo: PASS — 3 seasonal tests covered 8 Karnataka points each in 48.80s; all returned valid rainfall bands or null.
 - Full real-backend Playwright/load verification: not run while provider inputs are blocked.
@@ -28,3 +28,5 @@ Estimated credits spent: non-zero for Sarvam speech and Open-Meteo calls; exact 
 ## Bug fixed
 
 Sarvam Saaras returned script-specific transliterations such as Kannada/Tamil/Telugu/Malayalam/Devanagari/Bengali variants of “soil”; the matcher did not recognize them. Deterministic aliases were added and all seven live matcher cases passed.
+
+Gnani Timbre v3 rejected the old Sarvam voice identifier with HTTP 400. The adapter now maps that legacy default to the documented Gnani v3 `Shivani` voice. Ten Gnani language round-trips plus fallback checks passed in 141.77s.

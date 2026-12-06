@@ -57,7 +57,8 @@ def run(
 ) -> str:
     try:
         result = subprocess.run(
-            command, cwd=cwd, text=True, capture_output=True, env=env, timeout=timeout_seconds
+            command, cwd=cwd, text=True, encoding="utf-8", errors="replace",
+            capture_output=True, env=env, timeout=timeout_seconds
         )
     except subprocess.TimeoutExpired:
         return f"### {label}\n\n- Status: **BLOCKED**\n- Reason: command exceeded {timeout_seconds} seconds; likely network/tool service unavailable\n- Command: `{ ' '.join(command) }`\n"
@@ -66,11 +67,14 @@ def run(
         install = "corepack enable; npm i -g pnpm" if executable == "pnpm" else f"install {executable}"
         return f"### {label}\n\n- Status: **BLOCKED**\n- Reason: `{executable} not installed`\n- Install: `{install}`\n"
     output = (result.stdout + result.stderr).strip()
+    for key, value in (env or {}).items():
+        if value and (key.endswith("_KEY") or key.endswith("_TOKEN")):
+            output = output.replace(value, "[REDACTED]")
     status = "PASS" if result.returncode == 0 else "FAIL"
     blocked_markers = ("not recognized", "not found", "ENOTFOUND", "Failed to upgrade `pip`", "advisory-service")
     if result.returncode != 0 and any(marker.lower() in output.lower() for marker in blocked_markers):
         status = "BLOCKED"
-    if label.startswith("Live") and "skipped" in output.lower():
+    if result.returncode == 0 and label.startswith("Live") and "skipped" in output.lower():
         status = "PARTIAL"
     return f"### {label}\n\n- Status: **{status}**\n- Command: `{ ' '.join(command) }`\n\n```text\n{output[-9000:]}\n```\n"
 
@@ -105,10 +109,10 @@ def main() -> None:
     if sys.prefix == getattr(sys, "base_prefix", sys.prefix):
         sections.append("- **WARNING:** Python is not running inside a virtual environment; user site-packages may be used.\n")
 
-    sections.append(run("Backend pytest", [python, "-m", "pytest", "-q"], BACKEND, env))
+    sections.append(run("Backend pytest", [python, "-m", "pytest", "-m", "not live", "-q"], BACKEND, env, 180))
     sections.append(run("Backend Ruff", [python, "-m", "ruff", "check", "app", "tests"], BACKEND, env))
     sections.append(run("Backend Ruff format", [python, "-m", "ruff", "format", "--check", "app", "tests"], BACKEND, env))
-    sections.append(run("pip-audit", [python, "-m", "pip_audit", "-r", "requirements.txt"], BACKEND, env, 15))
+    sections.append(run("pip-audit (direct pinned dependencies only)", [python, "-m", "pip_audit", "-r", "requirements.txt", "--no-deps", "--disable-pip"], BACKEND, env, 180))
 
     port = free_port()
     env["LIVE_API_BASE_URL"] = f"http://127.0.0.1:{port}"
@@ -116,13 +120,13 @@ def main() -> None:
         [python, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", str(port)],
         cwd=BACKEND,
         env=env,
-        stdout=subprocess.PIPE,
+        stdout=subprocess.DEVNULL,
         stderr=subprocess.STDOUT,
         text=True,
     )
     try:
         if wait_health(port):
-            sections.append(run("Live pytest", [python, "-m", "pytest", "-m", "live", "-q", "-rs"], BACKEND, env))
+            sections.append(run("Live pytest", [python, "-m", "pytest", "-m", "live", "-q", "-rs"], BACKEND, env, 1200))
         else:
             sections.append("### Live pytest\n\n- Status: **BLOCKED**\n- Reason: backend did not become healthy\n")
     finally:
@@ -138,7 +142,7 @@ def main() -> None:
     else:
         sections.append(run("pnpm audit", [pnpm, "audit", "--audit-level", "high"], FRONTEND, env, 15))
         sections.append(run("Frontend TypeScript", [pnpm, "exec", "tsc", "--noEmit"], FRONTEND, env))
-        sections.append(run("Frontend Vitest", [pnpm, "test", "--", "--run"], FRONTEND, env))
+        sections.append(run("Frontend Vitest", [pnpm, "test"], FRONTEND, env))
         sections.append(run("Frontend build", [pnpm, "build"], FRONTEND, env))
         preview_port = free_port()
         preview_env = {**env, "PLAYWRIGHT_EXTERNAL_SERVER": "1", "PLAYWRIGHT_BASE_URL": f"http://127.0.0.1:{preview_port}"}
@@ -146,18 +150,18 @@ def main() -> None:
             [pnpm, "preview", "--host", "127.0.0.1", "--port", str(preview_port)],
             cwd=FRONTEND,
             env=preview_env,
-            stdout=subprocess.PIPE,
+            stdout=subprocess.DEVNULL,
             stderr=subprocess.STDOUT,
             text=True,
         )
         try:
             if wait_health(preview_port, "/"):
                 for browser in ("chromium", "webkit", "firefox"):
-                    sections.append(run(f"Playwright {browser}", [pnpm, "test:e2e", "--", f"--project={browser}"], FRONTEND, preview_env))
+                    sections.append(run(f"Playwright {browser} (existing limited suite)", [pnpm, "exec", "playwright", "test", f"--project={browser}", "--workers=1"], FRONTEND, preview_env, 1800))
                 lighthouse_dir = ROOT / "docs" / "lighthouse"
                 lighthouse_dir.mkdir(parents=True, exist_ok=True)
-                for page_name, path in (("home", "/"), ("question", "/"), ("results", "/"), ("settings", "/")):
-                    sections.append(run(f"Lighthouse {page_name}", [pnpm, "exec", "lighthouse", f"http://127.0.0.1:{preview_port}{path}", "--form-factor=mobile", "--output=json", f"--output-path=../../docs/lighthouse/{page_name}.json"], FRONTEND, preview_env))
+                sections.append(run("Lighthouse initial route only", [pnpm, "exec", "lighthouse", f"http://127.0.0.1:{preview_port}/", "--chrome-flags=--headless", "--form-factor=mobile", "--output=json", f"--output-path={lighthouse_dir / 'initial.json'}"], FRONTEND, preview_env, 180))
+                sections.append("### Lighthouse interactive screens\n\n- Status: **BLOCKED**\n- Reason: home, question, results and settings require stateful navigation; initial-route audit does not verify them.\n")
             else:
                 sections.append("### Playwright/Lighthouse\n\n- Status: **BLOCKED**\n- Reason: vite preview did not become healthy\n")
         finally:

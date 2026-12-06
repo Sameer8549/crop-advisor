@@ -53,6 +53,19 @@ class SoilCard(BaseModel):
     ph: float = Field(ge=0, le=14)
 
 
+class SoilCardConfidence(BaseModel):
+    overall: float = Field(ge=0, le=1)
+    uncertain: list[str]
+
+
+class SoilCardParseResult(BaseModel):
+    n: float | None = Field(default=None, ge=0)
+    p: float | None = Field(default=None, ge=0)
+    k: float | None = Field(default=None, ge=0)
+    ph: float | None = Field(default=None, ge=3, le=10)
+    confidence: SoilCardConfidence
+
+
 class Fact(BaseModel):
     icon: Literal["soil", "calendar", "rain", "water"]
     label: str

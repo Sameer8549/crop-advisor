@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     rain_weight: float = 0.20
     water_weight: float = 0.15
     voice_cache_dir: str = "./backend/.cache/voice"
+    outlook_cache_hours: int = Field(default=24, ge=1)
 
 
 @lru_cache

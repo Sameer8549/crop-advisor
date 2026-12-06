@@ -5,7 +5,7 @@
 - [x] Phase 2 — ML: real-data Random Forest sanity check, coverage/report artifacts, compact model export, and capped backend integration.
 - [x] Phase 3 — Languages: provider-backed language catalog, reviewed English/Kannada/Hindi i18n sources, frontend fallback, unreviewed warning, and language tests.
 - [x] Phase 4 — Voice: Sarvam/Gnani STT/TTS fallback services, disk cache, deterministic multilingual matcher, audio limits, routes, and mocked tests.
-- [ ] Phase 5 — Outlook / Soil card / Feedback
+- [x] Phase 5 — Outlook / Soil card / Feedback: Open-Meteo seasonal outlook with 24-hour cache, Sarvam Vision soil-card parsing with optional Gemini fallback, SQLite feedback aggregation, routes, and mocked tests.
 - [ ] Phase 6 — Frontend wiring
 - [ ] Phase 7 — Hardening and deploy prep
 
@@ -16,3 +16,4 @@
 - Phase 2 uses the downloaded `ml/data/Crop_recommendation.csv`; only cotton, maize, rice, and tur are covered. The remaining requested crops are uncovered by this dataset.
 - Phase 3 translation execution is pending: `SARVAM_API_KEY` was not set, so `scripts/translate_i18n.py` was left ready but not run. Unreviewed languages fall back to English until machine translation is generated and reviewed.
 - Phase 4 live smoke test passed with local environment keys: Sarvam Bulbul TTS returned audio and Sarvam Saaras STT returned a transcript for the fixed phrase `Continue`. Credentials remain in ignored `.env`; no key values were logged.
+- Phase 5 provider tests are mocked by design; live Open-Meteo, Sarvam Vision, and Gemini smoke tests were not run. Soil-card failures safely return the manual-entry fallback.

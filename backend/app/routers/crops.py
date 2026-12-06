@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
 from app.schemas import RecommendationRequest, RecommendationResponse
-from app.services.crops import load_crops, recommend
+from app.services.crops import load_crops, load_languages, recommend
 
 router = APIRouter()
 
@@ -11,11 +11,19 @@ def crops() -> list[dict]:
     return load_crops()
 
 
+@router.get("/languages")
+def languages() -> list[dict]:
+    return load_languages()
+
+
 @router.post("/recommend", response_model=RecommendationResponse)
 def recommendation(request: RecommendationRequest) -> RecommendationResponse:
     from app.config import get_settings
 
     settings = get_settings()
+    supported = {language["code"] for language in load_languages()}
+    if request.lang not in supported:
+        request = request.model_copy(update={"lang": "en-IN"})
     weights = {
         "soil": settings.soil_weight,
         "season": settings.season_weight,

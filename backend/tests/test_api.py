@@ -44,3 +44,20 @@ def test_readable_validation_error():
     )
     assert response.status_code == 422
     assert response.json()["detail"] == "Please check the submitted field values."
+
+
+def test_unknown_language_falls_back_to_english():
+    response = client.post(
+        "/recommend",
+        json={
+            "soil": "black",
+            "season": "kharif",
+            "rain": "medium",
+            "water": "rainfed",
+            "lang": "xx-IN",
+        },
+    )
+    assert response.status_code == 200
+    local = response.json()["results"][0]["local"]
+    assert "en" in local
+    assert "xx-IN" not in local

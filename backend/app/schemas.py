@@ -40,6 +40,7 @@ class RecommendationRequest(BaseModel):
     season: Season
     rain: Rain
     water: Water
+    lang: str = "en-IN"
     soil_card: "SoilCard | None" = None
 
 

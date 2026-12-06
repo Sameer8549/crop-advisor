@@ -49,6 +49,10 @@ def load_reasons() -> dict[str, str]:
     return json.loads((DATA_DIR / "reasons.json").read_text(encoding="utf-8"))
 
 
+def load_languages() -> list[dict[str, Any]]:
+    return json.loads((DATA_DIR / "languages.json").read_text(encoding="utf-8"))
+
+
 def ml_adjustments(request: RecommendationRequest, crops: list[dict[str, Any]]) -> dict[str, float]:
     if request.soil_card is None or not MODEL_PATH.exists():
         return {}
@@ -140,9 +144,11 @@ def _result(
     reason, why = _reason(crop, request, weights)
     season = request.season.value
     duration = crop["duration_days"]
+    names = crop["names"]
+    display_names = {**names, request.lang: names.get(request.lang, names["en"])}
     return CropResult(
         name=crop["names"]["en"],
-        local=crop["names"],
+        local=display_names,
         tone=crop["tone"],
         score=score,
         fit=fit_label(score),

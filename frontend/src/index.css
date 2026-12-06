@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Anek+Bangla:wdth,wght@100..125,400..800&family=Anek+Devanagari:wdth,wght@100..125,400..800&family=Anek+Gujarati:wdth,wght@100..125,400..800&family=Anek+Kannada:wdth,wght@100..125,400..800&family=Anek+Latin:wdth,wght@100..125,400..800&family=Anek+Malayalam:wdth,wght@100..125,400..800&family=Anek+Tamil:wdth,wght@100..125,400..800&family=Anek+Telugu:wdth,wght@100..125,400..800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Anek+Bangla:wdth,wght@100..125,400..800&family=Anek+Devanagari:wdth,wght@100..125,400..800&family=Anek+Gujarati:wdth,wght@100..125,400..800&family=Anek+Gurmukhi:wdth,wght@100..125,400..800&family=Anek+Kannada:wdth,wght@100..125,400..800&family=Anek+Latin:wdth,wght@100..125,400..800&family=Anek+Malayalam:wdth,wght@100..125,400..800&family=Anek+Odia:wdth,wght@100..125,400..800&family=Anek+Tamil:wdth,wght@100..125,400..800&family=Anek+Telugu:wdth,wght@100..125,400..800&family=Noto+Sans:wght@400;600;700&display=swap");
 @import "tailwindcss";
 
 :root {
@@ -25,7 +25,7 @@
   --hard-shadow: 4px 4px 0 var(--ink);
   --font-anek:
     "Anek Latin", "Anek Kannada", "Anek Devanagari", "Anek Telugu", "Anek Tamil", "Anek Malayalam",
-    "Anek Gujarati", "Anek Bangla", sans-serif;
+    "Anek Gujarati", "Anek Gurmukhi", "Anek Odia", "Noto Sans", sans-serif;
 }
 
 @layer base {
@@ -52,6 +52,23 @@
     font-family: var(--font-anek);
     font-size: 18px;
     line-height: 1.5;
+  }
+
+  .script-indic {
+    line-height: 1.7;
+    font-family: var(--font-anek), "Noto Sans", sans-serif;
+  }
+
+  .machine-translation-warning {
+    position: relative;
+    z-index: 3;
+    margin: 8px 16px;
+    padding: 8px 12px;
+    border: 2px solid var(--marigold);
+    border-radius: 10px;
+    background: #fff7d6;
+    font-size: 14px;
+    line-height: 1.7;
   }
 
   button {

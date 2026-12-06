@@ -1,4 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
+import enI18n from "./i18n/en.json";
+import hiI18n from "./i18n/hi.json";
+import knI18n from "./i18n/kn.json";
+import languageCatalog from "./i18n/languages.json";
 
 type Screen =
   | "splash"
@@ -16,7 +20,7 @@ type Screen =
   | "how-it-works"
   | "settings"
   | "system-states";
-type Locale = "en" | "kn" | "hi";
+type Locale = string;
 type VoiceState = "idle" | "listening" | "denied";
 type IconName =
   | "sprout"
@@ -58,7 +62,7 @@ function speakText(text: string, locale: Locale, onEnd?: () => void) {
   }
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = locale === "kn" ? "kn-IN" : locale === "hi" ? "hi-IN" : "en-IN";
+  utterance.lang = locale.includes("-") ? locale : `${locale}-IN`;
   utterance.rate = 0.92;
   utterance.onend = () => onEnd?.();
   utterance.onerror = () => onEnd?.();
@@ -66,114 +70,21 @@ function speakText(text: string, locale: Locale, onEnd?: () => void) {
   return true;
 }
 
-const copy = {
-  en: {
-    chooseLanguage: "Choose your language",
-    chooseLanguageHint: "You can change this anytime.",
-    locationTitle: "Where is your field?",
-    locationHint: "We use this only to check the rainfall outlook.",
-    useLocation: "Use my location",
-    enterManually: "Enter location manually",
-    state: "State",
-    district: "District",
-    village: "Village",
-    saveLocation: "Use this location",
-    finding: "Finding your location…",
-    homeGreeting: "Your field today",
-    season: "Kharif season",
-    rainOutlook: "Rainfall outlook",
-    rainDetail: "Good rain likely this week",
-    rainfall: "68 mm expected",
-    findCrop: "Find my crop",
-    scanCard: "Scan Soil Health Card",
-    scanHint: "Use your camera",
-    myFields: "My fields",
-    fieldsHint: "View saved fields",
-    voicePrompt: "Say “find my crop”",
-    listening: "Listening…",
-    textSize: "Text size",
-    manualTitle: "Enter your field location",
-    close: "Close",
-    changeLanguage: "Change language",
-    weatherSource: "Sample outlook · Open-Meteo",
+const i18n = { "en-IN": enI18n, "kn-IN": knI18n, "hi-IN": hiI18n } as const;
+const fallbackLocale = "en-IN";
+const copy = new Proxy(i18n, {
+  get(target, locale: string) {
+    return (target as Record<string, typeof enI18n>)[locale]?.copy ?? target[fallbackLocale].copy;
   },
-  kn: {
-    chooseLanguage: "ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
-    chooseLanguageHint: "ಇದನ್ನು ಯಾವಾಗ ಬೇಕಾದರೂ ಬದಲಾಯಿಸಬಹುದು.",
-    locationTitle: "ನಿಮ್ಮ ಜಮೀನು ಎಲ್ಲಿದೆ?",
-    locationHint: "ಮಳೆಯ ಮುನ್ಸೂಚನೆ ತಿಳಿಯಲು ಮಾತ್ರ ಇದನ್ನು ಬಳಸುತ್ತೇವೆ.",
-    useLocation: "ನನ್ನ ಸ್ಥಳ ಬಳಸಿ",
-    enterManually: "ಸ್ಥಳವನ್ನು ನಾನೇ ನಮೂದಿಸುತ್ತೇನೆ",
-    state: "ರಾಜ್ಯ",
-    district: "ಜಿಲ್ಲೆ",
-    village: "ಗ್ರಾಮ",
-    saveLocation: "ಈ ಸ್ಥಳವನ್ನು ಬಳಸಿ",
-    finding: "ನಿಮ್ಮ ಸ್ಥಳ ಹುಡುಕಲಾಗುತ್ತಿದೆ…",
-    homeGreeting: "ಇಂದು ನಿಮ್ಮ ಜಮೀನು",
-    season: "ಮುಂಗಾರು ಹಂಗಾಮು",
-    rainOutlook: "ಮಳೆಯ ಮುನ್ಸೂಚನೆ",
-    rainDetail: "ಈ ವಾರ ಉತ್ತಮ ಮಳೆಯ ಸಾಧ್ಯತೆ",
-    rainfall: "68 ಮಿಮೀ ನಿರೀಕ್ಷೆ",
-    findCrop: "ನನ್ನ ಬೆಳೆ ಹುಡುಕಿ",
-    scanCard: "ಮಣ್ಣಿನ ಆರೋಗ್ಯ ಕಾರ್ಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ",
-    scanHint: "ಕ್ಯಾಮೆರಾ ಬಳಸಿ",
-    myFields: "ನನ್ನ ಜಮೀನುಗಳು",
-    fieldsHint: "ಉಳಿಸಿದ ಜಮೀನುಗಳನ್ನು ನೋಡಿ",
-    voicePrompt: "“ನನ್ನ ಬೆಳೆ ಹುಡುಕಿ” ಎಂದು ಹೇಳಿ",
-    listening: "ಕೇಳಿಸಿಕೊಳ್ಳುತ್ತಿದ್ದೇನೆ…",
-    textSize: "ಅಕ್ಷರ ಗಾತ್ರ",
-    manualTitle: "ಜಮೀನಿನ ಸ್ಥಳ ನಮೂದಿಸಿ",
-    close: "ಮುಚ್ಚಿ",
-    changeLanguage: "ಭಾಷೆ ಬದಲಿಸಿ",
-    weatherSource: "ಮಾದರಿ ಮುನ್ಸೂಚನೆ · Open-Meteo",
-  },
-  hi: {
-    chooseLanguage: "अपनी भाषा चुनें",
-    chooseLanguageHint: "आप इसे कभी भी बदल सकते हैं।",
-    locationTitle: "आपका खेत कहाँ है?",
-    locationHint: "हम इसका उपयोग केवल बारिश का अनुमान जानने के लिए करते हैं।",
-    useLocation: "मेरी जगह का उपयोग करें",
-    enterManually: "जगह खुद चुनें",
-    state: "राज्य",
-    district: "ज़िला",
-    village: "गाँव",
-    saveLocation: "इस जगह का उपयोग करें",
-    finding: "आपकी जगह खोजी जा रही है…",
-    homeGreeting: "आज आपका खेत",
-    season: "खरीफ का मौसम",
-    rainOutlook: "बारिश का अनुमान",
-    rainDetail: "इस हफ़्ते अच्छी बारिश की संभावना",
-    rainfall: "68 मिमी की उम्मीद",
-    findCrop: "मेरी फ़सल खोजें",
-    scanCard: "मृदा स्वास्थ्य कार्ड स्कैन करें",
-    scanHint: "कैमरा इस्तेमाल करें",
-    myFields: "मेरे खेत",
-    fieldsHint: "सहेजे गए खेत देखें",
-    voicePrompt: "“मेरी फ़सल खोजें” बोलें",
-    listening: "सुन रहा हूँ…",
-    textSize: "अक्षर का आकार",
-    manualTitle: "अपने खेत की जगह चुनें",
-    close: "बंद करें",
-    changeLanguage: "भाषा बदलें",
-    weatherSource: "नमूना अनुमान · Open-Meteo",
-  },
-};
-
-const languages: Array<{
-  label: string;
-  name: string;
-  locale: Locale;
-  color: string;
-  contrast: "ink" | "white";
-}> = [
-  { label: "ಕನ್ನಡ", name: "Kannada", locale: "kn", color: "soil-red", contrast: "white" },
-  { label: "हिन्दी", name: "Hindi", locale: "hi", color: "marigold", contrast: "ink" },
-  { label: "తెలుగు", name: "Telugu", locale: "en", color: "cyan", contrast: "ink" },
-  { label: "தமிழ்", name: "Tamil", locale: "en", color: "bougainvillea", contrast: "white" },
-  { label: "മലയാളം", name: "Malayalam", locale: "en", color: "paddy", contrast: "white" },
-  { label: "मराठी", name: "Marathi", locale: "hi", color: "indigo", contrast: "white" },
-  { label: "English", name: "English", locale: "en", color: "lime", contrast: "ink" },
-];
+}) as Record<string, typeof enI18n.copy>;
+const languages = languageCatalog.map((language, index) => ({
+  label: language.name_native,
+  name: language.name_en,
+  locale: language.code,
+  color: ["lime", "soil-red", "marigold", "cyan", "bougainvillea", "paddy", "indigo"][index % 7],
+  contrast: (index % 3 === 1 ? "ink" : "white") as "ink" | "white",
+  reviewed: language.reviewed,
+}));
 
 function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
   const attrs = {
@@ -633,59 +544,11 @@ type Answers = {
   water: string;
 };
 
-const questionCopy = {
-  en: {
-    questions: [
-      "What kind of soil is in your field?",
-      "Which season are you planting for?",
-      "How much rain will your field get?",
-      "What water can your field use?",
-    ],
-    continue: "Continue",
-    review: "Review answers",
-    back: "Back",
-    speak: "Listen to question",
-    voice: "Answer by voice",
-    listening: "Listening…",
-    denied: "Microphone access is blocked. Choose an answer below.",
-    transcript: ["Black soil", "Kharif", "Medium rain", "Rainfed only"],
-    forecast: "From your forecast. Change if you disagree.",
+const questionCopy = new Proxy(i18n, {
+  get(target, locale: string) {
+    return (target as Record<string, typeof enI18n>)[locale]?.questions ?? target[fallbackLocale].questions;
   },
-  kn: {
-    questions: [
-      "ನಿಮ್ಮ ಜಮೀನಿನಲ್ಲಿ ಯಾವ ಮಣ್ಣು ಇದೆ?",
-      "ಯಾವ ಹಂಗಾಮಿಗೆ ಬಿತ್ತನೆ ಮಾಡುತ್ತಿದ್ದೀರಿ?",
-      "ನಿಮ್ಮ ಜಮೀನಿಗೆ ಎಷ್ಟು ಮಳೆ ಬರುತ್ತದೆ?",
-      "ನಿಮ್ಮ ಜಮೀನಿಗೆ ಯಾವ ನೀರಿನ ಸೌಲಭ್ಯವಿದೆ?",
-    ],
-    continue: "ಮುಂದುವರಿಸಿ",
-    review: "ಉತ್ತರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ",
-    back: "ಹಿಂದೆ",
-    speak: "ಪ್ರಶ್ನೆಯನ್ನು ಕೇಳಿ",
-    voice: "ಧ್ವನಿಯಿಂದ ಉತ್ತರಿಸಿ",
-    listening: "ಕೇಳಿಸಿಕೊಳ್ಳುತ್ತಿದ್ದೇನೆ…",
-    denied: "ಮೈಕ್ರೊಫೋನ್ ಅನುಮತಿ ಇಲ್ಲ. ಕೆಳಗೆ ಉತ್ತರ ಆಯ್ಕೆಮಾಡಿ.",
-    transcript: ["ಕಪ್ಪು ಮಣ್ಣು", "ಮುಂಗಾರು", "ಮಧ್ಯಮ ಮಳೆ", "ಮಳೆ ಆಶ್ರಿತ"],
-    forecast: "ನಿಮ್ಮ ಮುನ್ಸೂಚನೆಯಿಂದ. ಒಪ್ಪದಿದ್ದರೆ ಬದಲಾಯಿಸಿ.",
-  },
-  hi: {
-    questions: [
-      "आपके खेत में किस तरह की मिट्टी है?",
-      "आप किस मौसम के लिए बुआई कर रहे हैं?",
-      "आपके खेत में कितनी बारिश होगी?",
-      "आपके खेत में पानी का कौन सा साधन है?",
-    ],
-    continue: "आगे बढ़ें",
-    review: "जवाब जाँचें",
-    back: "वापस",
-    speak: "सवाल सुनें",
-    voice: "आवाज़ से जवाब दें",
-    listening: "सुन रहा हूँ…",
-    denied: "माइक्रोफ़ोन की अनुमति बंद है। नीचे जवाब चुनें।",
-    transcript: ["काली मिट्टी", "खरीफ", "मध्यम बारिश", "केवल वर्षा आधारित"],
-    forecast: "आपके पूर्वानुमान से। सहमत न हों तो बदलें।",
-  },
-};
+}) as Record<string, typeof enI18n.questions>;
 
 const questionOptions = [
   [
@@ -1610,6 +1473,7 @@ function NoStrongMatch() {
 }
 
 function Results({ locale, answers }: { locale: Locale; answers: Answers }) {
+  const selectedLanguage = languages.find((item) => item.locale === locale);
   const [active, setActive] = useState(0);
   const [whyOpen, setWhyOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
@@ -1638,6 +1502,9 @@ function Results({ locale, answers }: { locale: Locale; answers: Answers }) {
       }}
       onTouchStart={(event) => setTouchStart(event.touches[0].clientX)}
     >
+      {!selectedLanguage?.reviewed && (
+        <p className="machine-translation-warning">Machine translated, please double check with an expert</p>
+      )}
       <div className="result-pattern" />
       <header className="result-topbar">
         <span className="rank-pill">#{active + 1} match</span>
@@ -1678,7 +1545,7 @@ function Results({ locale, answers }: { locale: Locale; answers: Answers }) {
         <div className="crop-title">
           <span>{crop.local[locale]}</span>
           <h1>{crop.name}</h1>
-          {locale !== "en" && <small>{crop.local.en}</small>}
+          {locale !== "en-IN" && <small>{crop.local.en}</small>}
         </div>
         <CropIllustration crop={crop} />
         <div className="poster-info">
@@ -1975,10 +1842,14 @@ function SeasonCheckIn({
   );
 }
 
-function HowItWorks({ onBack }: { onBack: () => void }) {
+function HowItWorks({ locale, onBack }: { locale: Locale; onBack: () => void }) {
+  const selectedLanguage = languages.find((item) => item.locale === locale);
   return (
     <section className="how-screen screen">
       <InnerHeader onBack={onBack} title="How it works" />
+      {!selectedLanguage?.reviewed && (
+        <p className="machine-translation-warning">Machine translated, please double check with an expert</p>
+      )}
       <div className="how-hero">
         <span className="hero-kicker">
           <Icon name="sprout" size={18} /> Clear guidance, not guesswork
@@ -2119,7 +1990,7 @@ function SettingsScreen({
   onHow: () => void;
   onStates: () => void;
 }) {
-  const language = locale === "kn" ? "ಕನ್ನಡ" : locale === "hi" ? "हिन्दी" : "English";
+  const language = languages.find((item) => item.locale === locale)?.label ?? "English";
   return (
     <section className="settings-screen screen">
       <InnerHeader onBack={onBack} title="Settings" />
@@ -2520,7 +2391,7 @@ function Home({
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>("splash");
-  const [locale, setLocale] = useState<Locale>("en");
+  const [locale, setLocale] = useState<Locale>("en-IN");
   const [languageLabel, setLanguageLabel] = useState("English");
   const [fieldColor, setFieldColor] = useState("marigold");
   const [flooding, setFlooding] = useState(false);
@@ -2595,7 +2466,7 @@ export default function App() {
 
   return (
     <main
-      className={`app-shell text-size-${textSize} ${highContrast ? "high-contrast" : ""} ${dataSaver ? "data-saver" : ""} ${voiceOn ? "" : "voice-off"}`}
+      className={`app-shell script-indic text-size-${textSize} ${highContrast ? "high-contrast" : ""} ${dataSaver ? "data-saver" : ""} ${voiceOn ? "" : "voice-off"}`}
     >
       {screen === "splash" && <Splash />}
       {screen === "language" && <LanguagePicker locale={locale} onChoose={chooseLanguage} />}
@@ -2729,7 +2600,7 @@ export default function App() {
           voiceOn={voiceOn}
         />
       )}
-      {screen === "how-it-works" && <HowItWorks onBack={() => setScreen("settings")} />}
+      {screen === "how-it-works" && <HowItWorks locale={locale} onBack={() => setScreen("settings")} />}
       {screen === "system-states" && (
         <SystemStates
           onBack={() => setScreen("settings")}

@@ -19,7 +19,7 @@ def test_factor_scores(factor, value):
 
 def test_season_filter_excludes_non_matching_crops():
     request = RecommendationRequest(soil="black", season="zaid", rain="medium", water="rainfed")
-    results, _ = recommend(request, WEIGHTS)
+    results, _, _ = recommend(request, WEIGHTS)
     eligible = {
         crop["names"]["en"]
         for crop in load_crops()
@@ -48,7 +48,7 @@ def test_fit_mapping(score, label):
 
 def test_low_score_produces_improvement_hints():
     request = RecommendationRequest(soil="clay", season="zaid", rain="low", water="rainfed")
-    results, improve = recommend(request, WEIGHTS)
+    results, improve, _ = recommend(request, WEIGHTS)
     assert results[0].score < 60
     assert improve
     assert all(hint.factor in {"water", "season"} for hint in improve)
@@ -62,6 +62,6 @@ def test_score_uses_configured_weights():
 
 @pytest.mark.parametrize("case", json.loads((Path(__file__).parent / "golden.json").read_text()))
 def test_golden_cases(case):
-    results, _ = recommend(RecommendationRequest(**case), WEIGHTS)
+    results, _, _ = recommend(RecommendationRequest(**case), WEIGHTS)
     assert 0 < len(results) <= 3
     assert results[0].score >= results[-1].score

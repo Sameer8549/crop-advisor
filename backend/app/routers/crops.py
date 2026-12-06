@@ -22,10 +22,11 @@ def recommendation(request: RecommendationRequest) -> RecommendationResponse:
         "rain": settings.rain_weight,
         "water": settings.water_weight,
     }
-    results, improve = recommend(request, weights)
+    results, improve, ml_used = recommend(request, weights)
     return RecommendationResponse(
         results=results,
         rules_version=settings.rules_version,
         no_strong_match=not results or results[0].score < 60,
         improve=improve,
+        ml_used=ml_used,
     )

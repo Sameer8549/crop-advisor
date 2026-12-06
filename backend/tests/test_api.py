@@ -33,6 +33,7 @@ def test_recommend_response_shape():
         "water",
         "duration",
         "risk",
+        "ml_agreement",
     }
 
 

@@ -3,12 +3,21 @@ import json
 from pathlib import Path
 from typing import Any
 
+import joblib
+
 from app.schemas import CropResult, ImproveHint, RecommendationRequest
 
 DATA_DIR = Path(__file__).parents[1] / "data"
 FACTORS = ("soil", "season", "rain", "water")
 OTHER_WATER = ("rainfed", "borewell", "canal", "tank", "drip")
 ADJACENT_SEASON = {"kharif": "rabi", "rabi": "zaid", "zaid": "kharif"}
+MODEL_PATH = DATA_DIR / "model.joblib"
+RAIN_TO_CLIMATE = {
+    # TODO-VERIFY against local weather context: benchmark rainfall bands in mm.
+    "low": 300.0,
+    "medium": 600.0,
+    "high": 1000.0,
+}
 
 
 def load_crops() -> list[dict[str, Any]]:
@@ -38,6 +47,32 @@ def load_crops() -> list[dict[str, Any]]:
 
 def load_reasons() -> dict[str, str]:
     return json.loads((DATA_DIR / "reasons.json").read_text(encoding="utf-8"))
+
+
+def ml_adjustments(request: RecommendationRequest, crops: list[dict[str, Any]]) -> dict[str, float]:
+    if request.soil_card is None or not MODEL_PATH.exists():
+        return {}
+    model = joblib.load(MODEL_PATH)
+    features = [
+        [
+            request.soil_card.n,
+            request.soil_card.p,
+            request.soil_card.k,
+            25.0,
+            70.0,
+            request.soil_card.ph,
+            RAIN_TO_CLIMATE[request.rain.value],
+        ]
+    ]
+    probabilities = model.predict_proba(features)[0]
+    classes = list(model.classes_)
+    return {
+        crop["id"]: round(
+            max(-10.0, min(10.0, (probabilities[classes.index(crop["id"])] - 0.5) * 20)), 2
+        )
+        for crop in crops
+        if crop["id"] in classes
+    }
 
 
 def factor_score(crop: dict[str, Any], factor: str, value: str) -> float:
@@ -96,9 +131,12 @@ def _reason(
 
 
 def _result(
-    crop: dict[str, Any], request: RecommendationRequest, weights: dict[str, float]
+    crop: dict[str, Any],
+    request: RecommendationRequest,
+    weights: dict[str, float],
+    ml_adjustment: float = 0.0,
 ) -> CropResult:
-    score = score_crop(crop, request, weights)
+    score = round(score_crop(crop, request, weights) + ml_adjustment, 2)
     reason, why = _reason(crop, request, weights)
     season = request.season.value
     duration = crop["duration_days"]
@@ -121,6 +159,7 @@ def _result(
         water=crop["water_need"],
         duration=f"{duration[0]}–{duration[1]} d",
         risk=crop["risk"],
+        ml_agreement=ml_adjustment,
     )
 
 
@@ -162,13 +201,24 @@ def _improve(
 
 def recommend(
     request: RecommendationRequest, weights: dict[str, float]
-) -> tuple[list[CropResult], list[ImproveHint]]:
+) -> tuple[list[CropResult], list[ImproveHint], bool]:
     crops = load_crops()
     eligible = [
         crop
         for crop in crops
         if request.season.value in crop["season"]["best"] + crop["season"]["ok"]
     ]
-    ranked = sorted(eligible, key=lambda crop: score_crop(crop, request, weights), reverse=True)
-    results = [_result(crop, request, weights) for crop in ranked[:3]]
-    return results, _improve(crops, request, weights) if results and results[0].score < 60 else []
+    adjustments = ml_adjustments(request, eligible)
+    ranked = sorted(
+        eligible,
+        key=lambda crop: score_crop(crop, request, weights) + adjustments.get(crop["id"], 0),
+        reverse=True,
+    )
+    results = [
+        _result(crop, request, weights, adjustments.get(crop["id"], 0)) for crop in ranked[:3]
+    ]
+    return (
+        results,
+        _improve(crops, request, weights) if results and results[0].score < 60 else [],
+        bool(adjustments),
+    )

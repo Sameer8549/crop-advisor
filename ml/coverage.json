@@ -1,0 +1,18 @@
+{
+  "covered": [
+    "cotton",
+    "maize",
+    "rice",
+    "tur"
+  ],
+  "uncovered": [
+    "groundnut",
+    "jowar",
+    "ragi",
+    "sugarcane"
+  ],
+  "label_map": {
+    "pigeonpeas": "tur"
+  },
+  "dataset": "ml\\data\\Crop_recommendation.csv"
+}

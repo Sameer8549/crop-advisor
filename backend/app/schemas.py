@@ -40,6 +40,16 @@ class RecommendationRequest(BaseModel):
     season: Season
     rain: Rain
     water: Water
+    soil_card: "SoilCard | None" = None
+
+
+class SoilCard(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    n: float = Field(ge=0)
+    p: float = Field(ge=0)
+    k: float = Field(ge=0)
+    ph: float = Field(ge=0, le=14)
 
 
 class Fact(BaseModel):
@@ -62,6 +72,7 @@ class CropResult(BaseModel):
     water: str
     duration: str
     risk: str
+    ml_agreement: float = 0.0
 
 
 class ImproveHint(BaseModel):

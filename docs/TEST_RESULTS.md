@@ -121,6 +121,13 @@ operable program or batch file.
 
 **NOT READY** if any required section is BLOCKED, FAIL, or PARTIAL.
 
+## Action needed from user
+
+- Set `SARVAM_API_KEY` in `backend/.env`, then rerun `scripts/verify_windows.ps1`.
+- Set `GNANI_API_KEY` in `backend/.env`, then rerun `scripts/verify_windows.ps1`.
+- Add a genuine image at `backend/tests/fixtures/soil_card.jpg`, then rerun `scripts/verify_windows.ps1`.
+- If npm registry access is unavailable, run the exact setup commands in `docs/RUN_ON_LAPTOP.md` on a networked Windows laptop.
+
 ## Count interpretation
 
 Historical `58 passed` predates the readiness/security/model tests. `60 passed` included the first additions; the current count reflects the current test tree.

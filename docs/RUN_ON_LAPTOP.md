@@ -2,6 +2,14 @@
 
 This file is only for commands that could not be executed here. A blocked item is not considered done.
 
+## Recommended order
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\setup_windows.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\verify_windows.ps1
+Get-Content .\docs\TEST_RESULTS.md
+```
+
 ## Backend development tools
 
 From PowerShell at the repository root:

@@ -23,4 +23,8 @@ Provider credentials are read from environment variables only. Agronomy values m
 
 Use the virtual environment for all backend commands. The verification script warns if Python packages resolve from the user site-packages instead of `backend/.venv`.
 
+## Windows verification
+
+From the repository root, run `powershell -ExecutionPolicy Bypass -File .\scripts\setup_windows.ps1`, then `powershell -ExecutionPolicy Bypass -File .\scripts\verify_windows.ps1`. The first command is safe to re-run and installs the backend environment, frontend lockfile dependencies, and Playwright browsers. The second runs the full collector and writes `docs/TEST_RESULTS.md`. See `docs/USER_ACTIONS.md` for keys and the genuine soil-card fixture.
+
 The backend and ML services will be documented here as they are added. Deployment is intentionally out of scope until explicitly requested.

@@ -12,7 +12,7 @@ def test_ml_adjustment_is_capped_and_uncovered_crops_are_neutral():
         water="rainfed",
         soil_card={"n": 90, "p": 42, "k": 43, "ph": 6.5},
     )
-    results, _, ml_used = recommend(request, WEIGHTS)
+    results, _, ml_used, _ = recommend(request, WEIGHTS)
     assert ml_used is True
     assert all(-10 <= result.ml_agreement <= 10 for result in results)
     assert all(
@@ -30,5 +30,5 @@ def test_ml_never_overrides_season_filter():
         water="rainfed",
         soil_card={"n": 90, "p": 42, "k": 43, "ph": 6.5},
     )
-    results, _, _ = recommend(request, WEIGHTS)
+    results, _, _, _ = recommend(request, WEIGHTS)
     assert {result.name for result in results} <= {"Rice", "Maize", "Groundnut", "Sugarcane"}

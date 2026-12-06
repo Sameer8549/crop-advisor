@@ -95,9 +95,16 @@ class ImproveHint(BaseModel):
     best_score: float
 
 
+class ExcludedCrop(BaseModel):
+    name: str
+    reason: str
+    blocking_factor: str
+
+
 class RecommendationResponse(BaseModel):
     results: list[CropResult] = Field(min_length=0, max_length=3)
     rules_version: str
     no_strong_match: bool
     improve: list[ImproveHint]
     ml_used: bool = False
+    excluded: list[ExcludedCrop] = Field(default_factory=list)

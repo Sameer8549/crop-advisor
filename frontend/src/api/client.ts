@@ -30,6 +30,7 @@ export type RecommendationResponse = {
   no_strong_match: boolean;
   improve: Array<{ factor: string; change: string; best_score: number }>;
   ml_used: boolean;
+  excluded: Array<{ name: string; reason: string; blocking_factor: string }>;
 };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {

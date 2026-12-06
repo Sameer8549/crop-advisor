@@ -18,7 +18,7 @@ def test_recommend_response_shape():
     )
     assert response.status_code == 200
     body = response.json()
-    assert set(body) == {"results", "rules_version", "no_strong_match", "improve", "ml_used"}
+    assert set(body) == {"results", "rules_version", "no_strong_match", "improve", "ml_used", "excluded"}
     assert set(body["results"][0]) == {
         "name",
         "local",
@@ -61,3 +61,15 @@ def test_unknown_language_falls_back_to_english():
     local = response.json()["results"][0]["local"]
     assert "en" in local
     assert "xx-IN" not in local
+
+
+def test_recommend_includes_blocking_reason_for_other_crops():
+    response = client.post(
+        "/recommend",
+        json={"soil": "black", "season": "kharif", "rain": "low", "water": "rainfed"},
+    )
+    assert response.status_code == 200
+    excluded = response.json()["excluded"]
+    assert excluded
+    assert {item["blocking_factor"] for item in excluded} <= {"soil", "season", "rain", "water"}
+    assert all(item["reason"] for item in excluded)

@@ -20,6 +20,15 @@ class Settings(BaseSettings):
     voice_cache_dir: str = "./backend/.cache/voice"
     outlook_cache_hours: int = Field(default=24, ge=1)
     live_test_budget: int = Field(default=3, ge=1, le=100)
+    feature_realtime_voice: bool = False
+    feature_what_if: bool = True
+    feature_offline_sync: bool = True
+    feature_why_not: bool = True
+    feature_sowing_forecast: bool = True
+    feature_season_memory: bool = True
+    feature_mandi_prices: bool = False
+    data_gov_in_api_key: str | None = None
+    feature_district_lookup: bool = False
 
 
 @lru_cache

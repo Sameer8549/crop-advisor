@@ -5,7 +5,7 @@ from typing import Any
 
 import joblib
 
-from app.schemas import CropResult, ImproveHint, RecommendationRequest
+from app.schemas import CropResult, ExcludedCrop, ImproveHint, RecommendationRequest
 
 DATA_DIR = Path(__file__).parents[1] / "data"
 FACTORS = ("soil", "season", "rain", "water")
@@ -207,7 +207,7 @@ def _improve(
 
 def recommend(
     request: RecommendationRequest, weights: dict[str, float]
-) -> tuple[list[CropResult], list[ImproveHint], bool]:
+) -> tuple[list[CropResult], list[ImproveHint], bool, list[ExcludedCrop]]:
     crops = load_crops()
     eligible = [
         crop
@@ -220,11 +220,36 @@ def recommend(
         key=lambda crop: score_crop(crop, request, weights) + adjustments.get(crop["id"], 0),
         reverse=True,
     )
+    top_ids = {crop["id"] for crop in ranked[:3]}
     results = [
         _result(crop, request, weights, adjustments.get(crop["id"], 0)) for crop in ranked[:3]
     ]
+    excluded = []
+    for crop in crops:
+        if crop["id"] in top_ids:
+            continue
+        season_values = crop["season"]["best"] + crop["season"]["ok"]
+        if request.season.value not in season_values:
+            excluded.append(
+                ExcludedCrop(
+                    name=crop["names"]["en"],
+                    reason=f"{crop['names']['en']} is not scheduled for {request.season.value}.",
+                    blocking_factor="season",
+                )
+            )
+        else:
+            factors = {factor: factor_score(crop, factor, request.model_dump()[factor]) for factor in FACTORS}
+            blocking = min(factors, key=factors.get)
+            excluded.append(
+                ExcludedCrop(
+                    name=crop["names"]["en"],
+                    reason=f"{crop['names']['en']} has a weak {blocking} match for this field.",
+                    blocking_factor=blocking,
+                )
+            )
     return (
         results,
         _improve(crops, request, weights) if results and results[0].score < 60 else [],
         bool(adjustments),
+        excluded,
     )

@@ -18,3 +18,4 @@
 - Phase 4 live smoke test passed with local environment keys: Sarvam Bulbul TTS returned audio and Sarvam Saaras STT returned a transcript for the fixed phrase `Continue`. Credentials remain in ignored `.env`; no key values were logged.
 - Phase 5 provider tests are mocked by design; live Open-Meteo, Sarvam Vision, and Gemini smoke tests were not run. Soil-card failures safely return the manual-entry fallback.
 - Phase 6 frontend provider calls are integration paths and were not live-smoked; Vitest uses the backend golden cases and all network calls remain runtime-only.
+- Phase 7 mobile QA is in progress. Playwright Chromium/WebKit/Firefox are installed and the first Chromium matrix found/fixed language-tile contrast issues. The local runner still reports Google-hosted font faces as `document.fonts.status === "loading"`; this must be resolved before declaring the full matrix green.

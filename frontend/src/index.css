@@ -296,6 +296,27 @@
   grid-column: 1 / -1;
 }
 
+/* Keep the existing tile palette while choosing readable foregrounds per tile. */
+.language-tile.lime,
+.language-tile.marigold,
+.language-tile.cyan {
+  color: var(--ink);
+}
+
+.language-tile.soil-red,
+.language-tile.paddy,
+.language-tile.indigo {
+  color: white;
+}
+
+.language-tile.bougainvillea {
+  color: white;
+}
+
+.language-tile span {
+  opacity: 1;
+}
+
 .marigold {
   background: var(--marigold);
 }

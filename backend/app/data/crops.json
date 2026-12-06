@@ -1,0 +1,58 @@
+[
+  {
+    "id": "rice", "names": {"en": "Rice", "hi": "धान", "kn": "ಅಕ್ಕಿ"}, "tone": "paddy",
+    "soil": {"best": ["clay", "alluvial"], "ok": ["black"]}, "season": {"best": ["kharif"], "ok": ["zaid"]},
+    "rain": {"best": ["high"], "ok": ["medium"]}, "water": {"best": ["canal", "tank"], "ok": ["borewell"]},
+    "sowing_months": {"kharif": [5, 7], "zaid": [1, 2]}, "duration_days": [120, 150], "water_need": "High", "risk": "Medium",
+    "cautions": {"en": "TODO-VERIFY: avoid prolonged dry spells; source: agronomy review pending.", "hi": "TODO-VERIFY: स्रोत की समीक्षा लंबित है।", "kn": "TODO-VERIFY: ಮೂಲ ಪರಿಶೀಲನೆ ಬಾಕಿಯಿದೆ."}, "source": "TODO-VERIFY"
+  },
+  {
+    "id": "maize", "names": {"en": "Maize", "hi": "मक्का", "kn": "ಮೆಕ್ಕೆಜೋಳ"}, "tone": "lime",
+    "soil": {"best": ["alluvial", "red"], "ok": ["black"]}, "season": {"best": ["kharif", "rabi"], "ok": ["zaid"]},
+    "rain": {"best": ["medium"], "ok": ["low", "high"]}, "water": {"best": ["borewell", "canal"], "ok": ["rainfed", "drip"]},
+    "sowing_months": {"kharif": [5, 7], "rabi": [9, 10], "zaid": [1, 2]}, "duration_days": [90, 120], "water_need": "Medium", "risk": "Medium",
+    "cautions": {"en": "TODO-VERIFY: protect seedlings from waterlogging; source: agronomy review pending.", "hi": "TODO-VERIFY: स्रोत की समीक्षा लंबित है।", "kn": "TODO-VERIFY: ಮೂಲ ಪರಿಶೀಲನೆ ಬಾಕಿಯಿದೆ."}, "source": "TODO-VERIFY"
+  },
+  {
+    "id": "ragi", "names": {"en": "Ragi", "hi": "रागी", "kn": "ರಾಗಿ"}, "tone": "soil-red",
+    "soil": {"best": ["red", "laterite"], "ok": ["black", "sandy"]}, "season": {"best": ["kharif"], "ok": ["rabi"]},
+    "rain": {"best": ["low", "medium"], "ok": ["high"]}, "water": {"best": ["rainfed", "tank"], "ok": ["borewell", "drip"]},
+    "sowing_months": {"kharif": [5, 7], "rabi": [9, 10]}, "duration_days": [100, 120], "water_need": "Low", "risk": "Low",
+    "cautions": {"en": "TODO-VERIFY: confirm local variety and sowing window; source: agronomy review pending.", "hi": "TODO-VERIFY: स्थानीय किस्म की समीक्षा लंबित है।", "kn": "TODO-VERIFY: ಸ್ಥಳೀಯ ತಳಿಯ ಪರಿಶೀಲನೆ ಬಾಕಿಯಿದೆ."}, "source": "TODO-VERIFY"
+  },
+  {
+    "id": "jowar", "names": {"en": "Jowar", "hi": "ज्वार", "kn": "ಜೋಳ"}, "tone": "marigold",
+    "soil": {"best": ["black", "red"], "ok": ["alluvial"]}, "season": {"best": ["kharif", "rabi"], "ok": []},
+    "rain": {"best": ["low", "medium"], "ok": ["high"]}, "water": {"best": ["rainfed", "borewell"], "ok": ["tank"]},
+    "sowing_months": {"kharif": [5, 7], "rabi": [8, 10]}, "duration_days": [100, 120], "water_need": "Low", "risk": "Low",
+    "cautions": {"en": "TODO-VERIFY: scout for local pest pressure; source: agronomy review pending.", "hi": "TODO-VERIFY: स्रोत की समीक्षा लंबित है।", "kn": "TODO-VERIFY: ಮೂಲ ಪರಿಶೀಲನೆ ಬಾಕಿಯಿದೆ."}, "source": "TODO-VERIFY"
+  },
+  {
+    "id": "cotton", "names": {"en": "Cotton", "hi": "कपास", "kn": "ಹತ್ತಿ"}, "tone": "bougainvillea",
+    "soil": {"best": ["black"], "ok": ["alluvial", "red"]}, "season": {"best": ["kharif"], "ok": []},
+    "rain": {"best": ["medium"], "ok": ["low", "high"]}, "water": {"best": ["rainfed", "drip"], "ok": ["borewell"]},
+    "sowing_months": {"kharif": [4, 7]}, "duration_days": [160, 190], "water_need": "Medium", "risk": "High",
+    "cautions": {"en": "TODO-VERIFY: monitor pests and late-season moisture; source: agronomy review pending.", "hi": "TODO-VERIFY: स्रोत की समीक्षा लंबित है।", "kn": "TODO-VERIFY: ಮೂಲ ಪರಿಶೀಲನೆ ಬಾಕಿಯಿದೆ."}, "source": "TODO-VERIFY"
+  },
+  {
+    "id": "tur", "names": {"en": "Tur", "hi": "अरहर", "kn": "ತೊಗರಿ"}, "tone": "indigo",
+    "soil": {"best": ["black", "red"], "ok": ["alluvial"]}, "season": {"best": ["kharif"], "ok": []},
+    "rain": {"best": ["low", "medium"], "ok": ["high"]}, "water": {"best": ["rainfed"], "ok": ["borewell", "drip"]},
+    "sowing_months": {"kharif": [5, 7]}, "duration_days": [150, 180], "water_need": "Low", "risk": "Medium",
+    "cautions": {"en": "TODO-VERIFY: avoid standing water; source: agronomy review pending.", "hi": "TODO-VERIFY: जलभराव से बचें; स्रोत समीक्षा लंबित है।", "kn": "TODO-VERIFY: ನೀರು ನಿಲ್ಲದಂತೆ ನೋಡಿಕೊಳ್ಳಿ."}, "source": "TODO-VERIFY"
+  },
+  {
+    "id": "groundnut", "names": {"en": "Groundnut", "hi": "मूंगफली", "kn": "ಕಡಲೆಕಾಯಿ"}, "tone": "marigold",
+    "soil": {"best": ["sandy", "red"], "ok": ["alluvial"]}, "season": {"best": ["kharif", "zaid"], "ok": ["rabi"]},
+    "rain": {"best": ["medium"], "ok": ["low"]}, "water": {"best": ["rainfed", "drip"], "ok": ["borewell", "tank"]},
+    "sowing_months": {"kharif": [5, 7], "zaid": [1, 2], "rabi": [9, 10]}, "duration_days": [100, 130], "water_need": "Medium", "risk": "Medium",
+    "cautions": {"en": "TODO-VERIFY: confirm soil drainage and seed source; source: agronomy review pending.", "hi": "TODO-VERIFY: स्रोत की समीक्षा लंबित है।", "kn": "TODO-VERIFY: ಮೂಲ ಪರಿಶೀಲನೆ ಬಾಕಿಯಿದೆ."}, "source": "TODO-VERIFY"
+  },
+  {
+    "id": "sugarcane", "names": {"en": "Sugarcane", "hi": "गन्ना", "kn": "ಕಬ್ಬು"}, "tone": "paddy",
+    "soil": {"best": ["alluvial", "black"], "ok": ["clay"]}, "season": {"best": ["rabi", "zaid"], "ok": ["kharif"]},
+    "rain": {"best": ["high"], "ok": ["medium"]}, "water": {"best": ["canal", "drip"], "ok": ["borewell"]},
+    "sowing_months": {"rabi": [9, 11], "zaid": [1, 3], "kharif": [5, 6]}, "duration_days": [300, 365], "water_need": "High", "risk": "High",
+    "cautions": {"en": "TODO-VERIFY: requires local water and market assessment; source: agronomy review pending.", "hi": "TODO-VERIFY: स्थानीय जल और बाजार समीक्षा लंबित है।", "kn": "TODO-VERIFY: ಸ್ಥಳೀಯ ನೀರು ಮತ್ತು ಮಾರುಕಟ್ಟೆ ಪರಿಶೀಲನೆ ಬಾಕಿಯಿದೆ."}, "source": "TODO-VERIFY"
+  }
+]

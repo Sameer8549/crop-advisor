@@ -1,0 +1,163 @@
+import csv
+import json
+from pathlib import Path
+from typing import Any
+
+from app.schemas import CropResult, ImproveHint, RecommendationRequest
+
+DATA_DIR = Path(__file__).parents[1] / "data"
+FACTORS = ("soil", "season", "rain", "water")
+OTHER_WATER = ("rainfed", "borewell", "canal", "tank", "drip")
+ADJACENT_SEASON = {"kharif": "rabi", "rabi": "zaid", "zaid": "kharif"}
+
+
+def load_crops() -> list[dict[str, Any]]:
+    user_csv = DATA_DIR / "crops_user.csv"
+    if user_csv.exists():
+        with user_csv.open(newline="", encoding="utf-8") as handle:
+            rows = csv.DictReader(handle)
+            json_fields = {
+                "names",
+                "soil",
+                "season",
+                "rain",
+                "water",
+                "sowing_months",
+                "duration_days",
+                "cautions",
+            }
+            return [
+                {
+                    key: json.loads(value) if key in json_fields and value else value
+                    for key, value in row.items()
+                }
+                for row in rows
+            ]
+    return json.loads((DATA_DIR / "crops.json").read_text(encoding="utf-8"))
+
+
+def factor_score(crop: dict[str, Any], factor: str, value: str) -> float:
+    values = crop[factor]
+    if value in values["best"]:
+        return 1.0
+    if value in values["ok"]:
+        return 0.5
+    return 0.0
+
+
+def score_crop(
+    crop: dict[str, Any], request: RecommendationRequest, weights: dict[str, float]
+) -> float:
+    values = request.model_dump()
+    return round(
+        sum(weights[factor] * factor_score(crop, factor, values[factor]) for factor in FACTORS)
+        * 100,
+        2,
+    )
+
+
+def fit_label(score: float) -> str:
+    if score >= 90:
+        return "Very good fit"
+    if score >= 75:
+        return "Good fit"
+    if score >= 60:
+        return "Fair fit"
+    if score >= 40:
+        return "Weak fit"
+    return "Poor fit"
+
+
+def _match_word(value: float) -> str:
+    return "best match" if value == 1.0 else "acceptable match"
+
+
+def _reason(
+    crop: dict[str, Any], request: RecommendationRequest, weights: dict[str, float]
+) -> tuple[str, list[str]]:
+    values = request.model_dump()
+    why = []
+    for factor in FACTORS:
+        match = factor_score(crop, factor, values[factor])
+        if match:
+            why.append(f"{factor.title()}: {values[factor]} is a {_match_word(match)}.")
+    return " ".join(why) or "No selected factor is a verified match.", why
+
+
+def _result(
+    crop: dict[str, Any], request: RecommendationRequest, weights: dict[str, float]
+) -> CropResult:
+    score = score_crop(crop, request, weights)
+    reason, why = _reason(crop, request, weights)
+    season = request.season.value
+    duration = crop["duration_days"]
+    return CropResult(
+        name=crop["names"]["en"],
+        local=crop["names"],
+        tone=crop["tone"],
+        score=score,
+        fit=fit_label(score),
+        reason=reason,
+        facts=[
+            {"icon": "soil", "label": "Soil", "value": request.soil.value.title()},
+            {"icon": "calendar", "label": "Season", "value": season.title()},
+            {"icon": "rain", "label": "Rain", "value": request.rain.value.title()},
+            {"icon": "water", "label": "Water", "value": crop["water_need"]},
+        ],
+        why=why,
+        warning=crop["cautions"].get("en", "TODO-VERIFY: caution source pending."),
+        sowing=tuple(crop["sowing_months"].get(season, [0, 0])),
+        water=crop["water_need"],
+        duration=f"{duration[0]}–{duration[1]} d",
+        risk=crop["risk"],
+    )
+
+
+def _improve(
+    crops: list[dict[str, Any]], request: RecommendationRequest, weights: dict[str, float]
+) -> list[ImproveHint]:
+    hints = []
+    for water in OTHER_WATER:
+        if water == request.water.value:
+            continue
+        alternate = type(request)(**{**request.model_dump(), "water": water})
+        best = max(
+            (
+                score_crop(crop, alternate, weights)
+                for crop in crops
+                if request.season.value in crop["season"]["best"] + crop["season"]["ok"]
+            ),
+            default=0,
+        )
+        hints.append(
+            ImproveHint(factor="water", change=f"Try {water} water access", best_score=best)
+        )
+    alternate = type(request)(
+        **{**request.model_dump(), "season": ADJACENT_SEASON[request.season.value]}
+    )
+    best = max(
+        (
+            score_crop(crop, alternate, weights)
+            for crop in crops
+            if alternate.season.value in crop["season"]["best"] + crop["season"]["ok"]
+        ),
+        default=0,
+    )
+    hints.append(
+        ImproveHint(factor="season", change=f"Try {alternate.season.value} season", best_score=best)
+    )
+    return sorted(hints, key=lambda hint: hint.best_score, reverse=True)[:3]
+
+
+def recommend(
+    request: RecommendationRequest, weights: dict[str, float]
+) -> tuple[list[CropResult], list[ImproveHint]]:
+    crops = load_crops()
+    eligible = [
+        crop
+        for crop in crops
+        if request.season.value in crop["season"]["best"] + crop["season"]["ok"]
+    ]
+    ranked = sorted(eligible, key=lambda crop: score_crop(crop, request, weights), reverse=True)
+    results = [_result(crop, request, weights) for crop in ranked[:3]]
+    return results, _improve(crops, request, weights) if results and results[0].score < 60 else []

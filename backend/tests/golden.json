@@ -1,0 +1,22 @@
+[
+  {"soil":"black","season":"kharif","rain":"medium","water":"rainfed"},
+  {"soil":"black","season":"kharif","rain":"low","water":"rainfed"},
+  {"soil":"black","season":"kharif","rain":"high","water":"canal"},
+  {"soil":"red","season":"kharif","rain":"medium","water":"rainfed"},
+  {"soil":"red","season":"rabi","rain":"low","water":"borewell"},
+  {"soil":"red","season":"zaid","rain":"medium","water":"drip"},
+  {"soil":"alluvial","season":"kharif","rain":"high","water":"canal"},
+  {"soil":"alluvial","season":"rabi","rain":"medium","water":"borewell"},
+  {"soil":"alluvial","season":"zaid","rain":"high","water":"tank"},
+  {"soil":"sandy","season":"kharif","rain":"low","water":"rainfed"},
+  {"soil":"sandy","season":"rabi","rain":"medium","water":"drip"},
+  {"soil":"sandy","season":"zaid","rain":"low","water":"borewell"},
+  {"soil":"laterite","season":"kharif","rain":"medium","water":"rainfed"},
+  {"soil":"laterite","season":"rabi","rain":"low","water":"drip"},
+  {"soil":"laterite","season":"zaid","rain":"high","water":"tank"},
+  {"soil":"clay","season":"kharif","rain":"high","water":"tank"},
+  {"soil":"clay","season":"rabi","rain":"medium","water":"canal"},
+  {"soil":"clay","season":"zaid","rain":"low","water":"borewell"},
+  {"soil":"black","season":"rabi","rain":"medium","water":"canal"},
+  {"soil":"alluvial","season":"zaid","rain":"medium","water":"drip"}
+]

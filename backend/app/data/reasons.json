@@ -1,0 +1,6 @@
+{
+  "soil": "{value} soil is a {match} for {crop}.",
+  "season": "The {value} season is a {match} timing for {crop}.",
+  "rain": "{value} rainfall is a {match} fit for {crop}.",
+  "water": "{value} water access is a {match} fit for {crop}."
+}

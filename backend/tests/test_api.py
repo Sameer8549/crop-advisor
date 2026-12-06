@@ -1,0 +1,45 @@
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+client = TestClient(app)
+
+
+def test_health():
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
+def test_recommend_response_shape():
+    response = client.post(
+        "/recommend",
+        json={"soil": "black", "season": "kharif", "rain": "medium", "water": "rainfed"},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert set(body) == {"results", "rules_version", "no_strong_match", "improve", "ml_used"}
+    assert set(body["results"][0]) == {
+        "name",
+        "local",
+        "tone",
+        "score",
+        "fit",
+        "reason",
+        "facts",
+        "why",
+        "warning",
+        "sowing",
+        "water",
+        "duration",
+        "risk",
+    }
+
+
+def test_readable_validation_error():
+    response = client.post(
+        "/recommend",
+        json={"soil": "unknown", "season": "kharif", "rain": "medium", "water": "rainfed"},
+    )
+    assert response.status_code == 422
+    assert response.json()["detail"] == "Please check the submitted field values."

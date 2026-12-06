@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     season_weight: float = 0.30
     rain_weight: float = 0.20
     water_weight: float = 0.15
+    voice_cache_dir: str = "./backend/.cache/voice"
 
 
 @lru_cache

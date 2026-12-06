@@ -25,6 +25,8 @@
 
 ## Verification status
 
+- IN PROGRESS — Current Chromium run executed the existing suite: question-help target size and question-label contrast were fixed; tablet browser teardown still times out. This suite is not the requested full screen/device/language/text/contrast matrix. Backend multipart dependency upgraded to 0.0.31 after advisory findings; direct pinned-package audit and deterministic backend regression passed. Collector regeneration and remaining Phase 8 work are still required.
+
 - IN PROGRESS — Fonts are now bundled from Fontsource dependencies. Chromium language/home assertions passed after the accessible language-button name fix. The next failure was a stale `Find a crop` locator (actual button `Find my crop`); locator corrected, rerun pending. Full mobile gate remains open.
 
 - IN PROGRESS — Relocated checkout is `C:\Projects\crop-advisor`; ignored backend credentials and public NCERT sample fixture are present. Frontend frozen install and three-browser installation succeeded with approval. TypeScript, Vitest, production build and npm audit executed successfully. Chromium now reaches assertions: home toolbar targets were 44px and have been raised to 48px; subsequent run stopped earlier on fonts remaining in loading state. Full mobile verification remains open. Python 3.11 is unavailable (only 3.12 installed). These observations are not a replacement for regeneration of `docs/TEST_RESULTS.md`.

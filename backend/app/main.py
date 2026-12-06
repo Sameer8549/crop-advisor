@@ -33,7 +33,11 @@ async def request_guard(request: Request, call_next):
     if len(entries) >= settings.rate_limit_requests:
         return JSONResponse({"detail": "Too many requests. Try again shortly."}, status_code=429)
     entries.append(now)
-    return await call_next(request)
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
+    # Enable HSTS at the TLS-terminating host during deployment, not on local HTTP.
+    return response
 
 
 @app.exception_handler(RequestValidationError)

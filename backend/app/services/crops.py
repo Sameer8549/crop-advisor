@@ -36,6 +36,10 @@ def load_crops() -> list[dict[str, Any]]:
     return json.loads((DATA_DIR / "crops.json").read_text(encoding="utf-8"))
 
 
+def load_reasons() -> dict[str, str]:
+    return json.loads((DATA_DIR / "reasons.json").read_text(encoding="utf-8"))
+
+
 def factor_score(crop: dict[str, Any], factor: str, value: str) -> float:
     values = crop[factor]
     if value in values["best"]:
@@ -76,11 +80,18 @@ def _reason(
     crop: dict[str, Any], request: RecommendationRequest, weights: dict[str, float]
 ) -> tuple[str, list[str]]:
     values = request.model_dump()
+    templates = load_reasons()
     why = []
     for factor in FACTORS:
         match = factor_score(crop, factor, values[factor])
         if match:
-            why.append(f"{factor.title()}: {values[factor]} is a {_match_word(match)}.")
+            why.append(
+                templates[factor].format(
+                    value=values[factor].title(),
+                    match=_match_word(match),
+                    crop=crop["names"]["en"],
+                )
+            )
     return " ".join(why) or "No selected factor is a verified match.", why
 
 

@@ -1,9 +1,12 @@
 import csv
 import json
+import warnings
 from pathlib import Path
 from typing import Any
 
 import joblib
+import pandas as pd
+import sklearn
 
 from app.schemas import CropResult, ExcludedCrop, ImproveHint, RecommendationRequest
 
@@ -12,6 +15,7 @@ FACTORS = ("soil", "season", "rain", "water")
 OTHER_WATER = ("rainfed", "borewell", "canal", "tank", "drip")
 ADJACENT_SEASON = {"kharif": "rabi", "rabi": "zaid", "zaid": "kharif"}
 MODEL_PATH = DATA_DIR / "model.joblib"
+MODEL_META_PATH = DATA_DIR / "model_meta.json"
 RAIN_TO_CLIMATE = {
     # TODO-VERIFY against local weather context: benchmark rainfall bands in mm.
     "low": 300.0,
@@ -53,21 +57,41 @@ def load_languages() -> list[dict[str, Any]]:
     return json.loads((DATA_DIR / "languages.json").read_text(encoding="utf-8"))
 
 
+def model_status() -> tuple[bool, str]:
+    if not MODEL_PATH.exists() or not MODEL_META_PATH.exists():
+        return False, "model artifact or metadata is missing"
+    try:
+        metadata = json.loads(MODEL_META_PATH.read_text(encoding="utf-8"))
+        expected = metadata.get("sklearn_version")
+    except Exception as exc:
+        return False, f"model metadata unreadable: {exc}"
+    if expected != sklearn.__version__:
+        return False, f"model sklearn {expected} does not match runtime {sklearn.__version__}"
+    return True, "compatible"
+
+
 def ml_adjustments(request: RecommendationRequest, crops: list[dict[str, Any]]) -> dict[str, float]:
     if request.soil_card is None or not MODEL_PATH.exists():
         return {}
+    compatible, reason = model_status()
+    if not compatible:
+        warnings.warn(f"ML disabled: {reason}", RuntimeWarning, stacklevel=2)
+        return {}
     model = joblib.load(MODEL_PATH)
-    features = [
+    features = pd.DataFrame(
         [
-            request.soil_card.n,
-            request.soil_card.p,
-            request.soil_card.k,
-            25.0,
-            70.0,
-            request.soil_card.ph,
-            RAIN_TO_CLIMATE[request.rain.value],
-        ]
-    ]
+            [
+                request.soil_card.n,
+                request.soil_card.p,
+                request.soil_card.k,
+                25.0,
+                70.0,
+                request.soil_card.ph,
+                RAIN_TO_CLIMATE[request.rain.value],
+            ]
+        ],
+        columns=["N", "P", "K", "temperature", "humidity", "ph", "rainfall"],
+    )
     probabilities = model.predict_proba(features)[0]
     classes = list(model.classes_)
     return {

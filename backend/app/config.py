@@ -19,7 +19,11 @@ class Settings(BaseSettings):
     water_weight: float = 0.15
     voice_cache_dir: str = "./backend/.cache/voice"
     outlook_cache_hours: int = Field(default=24, ge=1)
-    live_test_budget: int = Field(default=3, ge=1, le=100)
+    live_test_budget: int = Field(default=60, ge=1, le=200)
+    live_budget_open_meteo: int = Field(default=25, ge=1, le=200)
+    live_budget_sarvam: int = Field(default=60, ge=1, le=200)
+    live_budget_gnani: int = Field(default=60, ge=1, le=200)
+    live_budget_sarvam_translate: int = Field(default=60, ge=1, le=200)
     feature_realtime_voice: bool = False
     feature_what_if: bool = True
     feature_offline_sync: bool = True

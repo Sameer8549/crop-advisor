@@ -14,8 +14,13 @@ Provider credentials are read from environment variables only. Agronomy values m
 ## Run locally
 
 1. Copy `.env.example` to `.env` and fill only the keys needed for local work.
-2. From `frontend/`, install dependencies with `pnpm install`.
-3. Start the frontend with `pnpm dev`.
-4. Build it with `pnpm build`.
+2. Create a backend virtual environment: `python -m venv backend/.venv`.
+3. Activate it in PowerShell: `& .\backend\.venv\Scripts\Activate.ps1`.
+4. Install backend development tools: `python -m pip install -r backend/requirements-dev.txt`.
+5. From `frontend/`, install dependencies with `pnpm install`.
+6. Start the backend with `python backend/run.py` and the frontend with `pnpm dev`.
+7. Build the frontend with `pnpm build`.
+
+Use the virtual environment for all backend commands. The verification script warns if Python packages resolve from the user site-packages instead of `backend/.venv`.
 
 The backend and ML services will be documented here as they are added. Deployment is intentionally out of scope until explicitly requested.

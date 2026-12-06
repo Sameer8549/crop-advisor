@@ -32,3 +32,4 @@
 - BLOCKED — Playwright browser matrix; package install and browser binaries are unavailable, with the exact root cause in `docs/RUN_ON_LAPTOP.md`.
 - BLOCKED — Lighthouse; package/browser/network tooling is unavailable.
 - NOT STARTED — Vulnerability upgrades based on audit output, because no audit report was obtained.
+- IN PROGRESS — Phase 8A verification script correction, model/runtime alignment, and complete environment-owned verification. Current authoritative result is `docs/TEST_RESULTS.md`; overall status remains NOT READY while any required check is PARTIAL, FAIL, or BLOCKED.

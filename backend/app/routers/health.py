@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
 from app.config import get_settings
-from app.services.crops import load_crops, load_languages, load_reasons
+from app.services.crops import load_crops, load_languages, load_reasons, model_status
 from app.services.feedback import _connect
 
 router = APIRouter()
@@ -22,7 +22,8 @@ def ready() -> dict[str, object]:
         checks["rules"] = False
     try:
         model_path = __import__("pathlib").Path(__file__).parents[1] / "data" / "model.joblib"
-        checks["model"] = model_path.exists()
+        compatible, _ = model_status()
+        checks["model"] = compatible and model_path.exists()
     except Exception:
         checks["model"] = False
     try:

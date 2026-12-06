@@ -37,7 +37,14 @@ def _require_key(name: str) -> None:
 
 
 def _budget(provider: str) -> None:
-    limit = get_settings().live_test_budget
+    settings = get_settings()
+    limits = {
+        "open_meteo": settings.live_budget_open_meteo,
+        "sarvam": settings.live_budget_sarvam,
+        "gnani": settings.live_budget_gnani,
+        "sarvam_translate": settings.live_budget_sarvam_translate,
+    }
+    limit = limits.get(provider, settings.live_test_budget)
     counter = f"_CROP_ADVISOR_LIVE_{provider.upper()}_CALLS"
     used = int(os.environ.get(counter, "0"))
     if used >= limit:

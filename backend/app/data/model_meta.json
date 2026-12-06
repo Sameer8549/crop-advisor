@@ -14,7 +14,7 @@
     "rice",
     "tur"
   ],
-  "sklearn_version": "1.9.1",
+  "sklearn_version": "1.5.2",
   "metrics": {
     "random_forest": {
       "accuracy": 1.0,
@@ -173,7 +173,7 @@
       "cv_accuracy": 0.995
     }
   },
-  "file_size_bytes": 24336,
+  "file_size_bytes": 24443,
   "model": "RandomForestClassifier",
   "limitations": "Clean benchmark dataset; high accuracy does not prove real-field accuracy."
 }

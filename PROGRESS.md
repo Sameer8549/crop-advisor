@@ -25,6 +25,8 @@
 
 ## Verification status
 
+- IN PROGRESS — Relocated checkout is `C:\Projects\crop-advisor`; ignored backend credentials and public NCERT sample fixture are present. Frontend frozen install and three-browser installation succeeded with approval. TypeScript, Vitest, production build and npm audit executed successfully. Chromium now reaches assertions: home toolbar targets were 44px and have been raised to 48px; subsequent run stopped earlier on fonts remaining in loading state. Full mobile verification remains open. Python 3.11 is unavailable (only 3.12 installed). These observations are not a replacement for regeneration of `docs/TEST_RESULTS.md`.
+
 - DONE — Backend pytest and Ruff check/format; exact counts are in `docs/TEST_RESULTS.md`.
 - DONE — Frontend lockfile exists and is tracked.
 - BLOCKED — pip-audit advisory lookup; it was installed, but the service query did not complete.

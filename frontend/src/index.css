@@ -703,8 +703,8 @@
 
 .utility-chips button {
   display: flex;
-  min-width: 44px;
-  height: 44px;
+  min-width: 48px;
+  height: 48px;
   padding: 6px 10px;
   gap: 6px;
   align-items: center;

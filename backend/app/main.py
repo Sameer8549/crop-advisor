@@ -1,3 +1,4 @@
+import ipaddress
 import time
 from collections import defaultdict, deque
 
@@ -20,13 +21,42 @@ app.add_middleware(
 rate_log: dict[str, deque[float]] = defaultdict(deque)
 
 
+def client_address(request: Request) -> str:
+    peer = request.client.host if request.client else "unknown"
+    if settings.trusted_proxy_count == 0:
+        return peer
+    chain = [
+        part.strip()
+        for part in request.headers.get("x-forwarded-for", "").split(",")
+        if part.strip()
+    ]
+    try:
+        for address in chain:
+            ipaddress.ip_address(address)
+    except ValueError:
+        return peer
+    if len(chain) < settings.trusted_proxy_count:
+        return peer
+    return chain[-settings.trusted_proxy_count]
+
+
 @app.middleware("http")
 async def request_guard(request: Request, call_next):
-    content_length = int(request.headers.get("content-length", "0"))
-    if content_length > settings.request_max_bytes:
+    try:
+        content_length = int(request.headers.get("content-length", "0"))
+        if content_length < 0:
+            raise ValueError
+    except ValueError:
+        return JSONResponse({"detail": "Invalid Content-Length."}, status_code=400)
+    maximum = settings.request_max_bytes
+    if request.url.path == "/voice/transcribe":
+        maximum = 2 * 1024 * 1024 + 64_000
+    elif request.url.path == "/soil-card/parse":
+        maximum = 10 * 1024 * 1024 + 64_000
+    if content_length > maximum:
         return JSONResponse({"detail": "Request body is too large."}, status_code=413)
     now = time.monotonic()
-    key = request.client.host if request.client else "unknown"
+    key = client_address(request)
     entries = rate_log[key]
     while entries and entries[0] <= now - settings.rate_limit_window_seconds:
         entries.popleft()

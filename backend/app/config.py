@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     request_max_bytes: int = Field(default=64_000, ge=1_024)
     rate_limit_requests: int = Field(default=60, ge=1)
     rate_limit_window_seconds: int = Field(default=60, ge=1)
+    trusted_proxy_count: int = Field(default=0, ge=0, le=10)
     rules_version: str = "rules-v1"
     soil_weight: float = 0.35
     season_weight: float = 0.30

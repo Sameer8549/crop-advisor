@@ -25,6 +25,8 @@
 
 ## Verification status
 
+- IN PROGRESS — Real API integration fixes: preview now proxies to the collector-owned backend; speech requests now match the backend form contract and reject fallback JSON as audio. Request-size limits allow the documented voice/soil uploads. Trusted proxy count is explicit and covered by client-IP regression tests. Full collector evidence is pending integration of the parallel feature, matrix, and provider work.
+
 - IN PROGRESS — Collector now separates deterministic/live tests, preserves failures when skips occur, redacts credentials, and gives provider/browser suites longer execution limits. Collector regression tests passed. Lighthouse dependency installed. Full collector was interrupted during live-provider execution; no final report was regenerated and no new provider/Lighthouse/mobile completion is claimed. Remaining requirements are tracked in `docs/PHASE8_GATE.md`.
 
 - IN PROGRESS — Current Chromium run executed the existing suite: question-help target size and question-label contrast were fixed; tablet browser teardown still times out. This suite is not the requested full screen/device/language/text/contrast matrix. Backend multipart dependency upgraded to 0.0.31 after advisory findings; direct pinned-package audit and deterministic backend regression passed. Collector regeneration and remaining Phase 8 work are still required.

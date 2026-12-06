@@ -70,12 +70,17 @@ export async function transcribe(audio: Blob, lang: string, expected_field: stri
 }
 
 export async function speak(text: string, lang: string) {
+  const form = new FormData();
+  form.append("text", text);
+  form.append("lang", lang);
   const response = await fetch(`${API_URL}/voice/speak`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text, lang }),
+    body: form,
   });
   if (!response.ok) throw new Error(`Request failed (${response.status})`);
+  if (!response.headers.get("content-type")?.startsWith("audio/")) {
+    throw new Error("Browser speech fallback required");
+  }
   return response.blob();
 }
 

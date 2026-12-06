@@ -19,3 +19,4 @@
 - Phase 5 provider tests are mocked by design; live Open-Meteo, Sarvam Vision, and Gemini smoke tests were not run. Soil-card failures safely return the manual-entry fallback.
 - Phase 6 frontend provider calls are integration paths and were not live-smoked; Vitest uses the backend golden cases and all network calls remain runtime-only.
 - Phase 7 mobile QA is in progress. Playwright Chromium/WebKit/Firefox are installed and the first Chromium matrix found/fixed language-tile contrast issues. The local runner still reports Google-hosted font faces as `document.fonts.status === "loading"`; this must be resolved before declaring the full matrix green.
+- Live API verification is blocked: required keys are absent from `backend/.env` and `backend/tests/fixtures/soil_card.jpg` is absent. Budget-gated `pytest -m live` scaffolding and a redacted report are present; no provider credits were spent.

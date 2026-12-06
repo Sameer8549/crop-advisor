@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+
+# Design/source archives and media
+*.zip
+*.mp3
+*.wav
+*.m4a
+*.ogg
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

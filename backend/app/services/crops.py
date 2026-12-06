@@ -238,7 +238,10 @@ def recommend(
                 )
             )
         else:
-            factors = {factor: factor_score(crop, factor, request.model_dump()[factor]) for factor in FACTORS}
+            factors = {
+                factor: factor_score(crop, factor, request.model_dump()[factor])
+                for factor in FACTORS
+            }
             blocking = min(factors, key=factors.get)
             excluded.append(
                 ExcludedCrop(

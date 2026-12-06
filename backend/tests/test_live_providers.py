@@ -141,7 +141,9 @@ def test_sarvam_translate_real_strings_and_placeholders() -> None:
     from sarvamai import SarvamAI
 
     source = json.loads(
-        (Path(__file__).parents[2] / "frontend" / "src" / "i18n" / "en.json").read_text(encoding="utf-8")
+        (Path(__file__).parents[2] / "frontend" / "src" / "i18n" / "en.json").read_text(
+            encoding="utf-8"
+        )
     )
     strings: list[str] = []
 

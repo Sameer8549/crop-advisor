@@ -21,7 +21,8 @@ def ready() -> dict[str, object]:
     except Exception:
         checks["rules"] = False
     try:
-        checks["model"] = (__import__("pathlib").Path(__file__).parents[1] / "data" / "model.joblib").exists()
+        model_path = __import__("pathlib").Path(__file__).parents[1] / "data" / "model.joblib"
+        checks["model"] = model_path.exists()
     except Exception:
         checks["model"] = False
     try:

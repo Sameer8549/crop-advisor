@@ -70,6 +70,9 @@ def test_recommend_load_latency() -> None:
         errors = [status for _, status in results if status != 200]
         assert not errors
         latencies = sorted(latency for latency, _ in results)
-        print(f"load_calls=50 p50_ms={statistics.median(latencies):.2f} p95_ms={latencies[47]:.2f} errors=0")
+        print(
+            f"load_calls=50 p50_ms={statistics.median(latencies):.2f} "
+            f"p95_ms={latencies[47]:.2f} errors=0"
+        )
 
     asyncio.run(load())

@@ -30,11 +30,11 @@ def _validate_values(values: dict[str, Any]) -> dict[str, Any]:
     clean = {field: values.get(field) for field in ("n", "p", "k", "ph")}
     for field in ("n", "p", "k"):
         if clean[field] is not None and (
-            not isinstance(clean[field], (int, float)) or clean[field] < 0
+            not isinstance(clean[field], int | float) or clean[field] < 0
         ):
             clean[field] = None
     if clean["ph"] is not None and (
-        not isinstance(clean["ph"], (int, float)) or not 3 <= clean["ph"] <= 10
+        not isinstance(clean["ph"], int | float) or not 3 <= clean["ph"] <= 10
     ):
         clean["ph"] = None
     return clean

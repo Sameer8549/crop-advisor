@@ -18,7 +18,14 @@ def test_recommend_response_shape():
     )
     assert response.status_code == 200
     body = response.json()
-    assert set(body) == {"results", "rules_version", "no_strong_match", "improve", "ml_used", "excluded"}
+    assert set(body) == {
+        "results",
+        "rules_version",
+        "no_strong_match",
+        "improve",
+        "ml_used",
+        "excluded",
+    }
     assert set(body["results"][0]) == {
         "name",
         "local",

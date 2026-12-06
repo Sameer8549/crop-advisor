@@ -21,4 +21,14 @@
 - Phase 7 mobile QA is in progress. Playwright Chromium/WebKit/Firefox are installed and the first Chromium matrix found/fixed language-tile contrast issues. The local runner still reports Google-hosted font faces as `document.fonts.status === "loading"`; this must be resolved before declaring the full matrix green.
 - Live API verification is partially verified: real Sarvam speech/translation, Gnani speech/fallback, Open-Meteo, HTTP contracts, and 50-call recommendation load now pass. Vision/Gemini and real-backend Playwright coverage remain incomplete; the soil-card fixture is absent.
 - Feature extensions: feature flags, deterministic `excluded[]` blocking reasons, and the feature inventory are now in place. Realtime STT, forecast sowing days, offline sync, season memory, and optional mandi/district integrations remain gated follow-up work with offline/manual fallbacks.
-- Phase 7 verification blockers: Ruff and pip-audit are not installed in the active Python environment; pnpm audit has no lockfile and registry DNS failed; Lighthouse was not available; Playwright attempted 48 tests but failed before usable page assertions completed. No 90+ Lighthouse or green mobile claim is made.
+- Phase 7 verification blockers: Ruff now passes after installing `backend/requirements-dev.txt`; pip-audit was installed but its advisory lookup did not complete; `frontend/pnpm-lock.yaml` exists but registry DNS returned `ENOTFOUND` during reinstall; Lighthouse was not available; Playwright attempted 48 tests but failed before assertions because dependencies/browser binaries were unavailable. No 90+ Lighthouse or green mobile claim is made.
+
+## Verification status
+
+- DONE — Backend pytest and Ruff check/format; exact counts are in `docs/TEST_RESULTS.md`.
+- DONE — Frontend lockfile exists and is tracked.
+- BLOCKED — pip-audit advisory lookup; it was installed, but the service query did not complete.
+- BLOCKED — pnpm audit and frontend reruns; npm registry returned `ENOTFOUND` while restoring `node_modules`.
+- BLOCKED — Playwright browser matrix; package install and browser binaries are unavailable, with the exact root cause in `docs/RUN_ON_LAPTOP.md`.
+- BLOCKED — Lighthouse; package/browser/network tooling is unavailable.
+- NOT STARTED — Vulnerability upgrades based on audit output, because no audit report was obtained.

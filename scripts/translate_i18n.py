@@ -74,10 +74,10 @@ def main() -> None:
     source = json.loads((I18N_DIR / "en.json").read_text(encoding="utf-8"))
     language_files = sorted(I18N_DIR.glob("*.json"))
     for path in language_files:
-        if path.name == "en.json":
+        if path.name in {"en.json", "languages.json"}:
             continue
         current = json.loads(path.read_text(encoding="utf-8"))
-        if current.get("_meta", {}).get("reviewed") is True:
+        if isinstance(current, dict) and current.get("_meta", {}).get("reviewed") is True:
             continue
         target = path.stem
         translated = translate_tree(client, source, target)

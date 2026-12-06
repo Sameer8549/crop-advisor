@@ -8,7 +8,9 @@ LIVE_TEST_BUDGET per provider per test process.
 from __future__ import annotations
 
 import io
+import json
 import os
+import re
 import time
 import wave
 from pathlib import Path
@@ -132,6 +134,42 @@ def test_both_voice_providers_return_documented_fallback() -> None:
         gnani_call=lambda *_: (_ for _ in ()).throw(RuntimeError("forced Gnani failure")),
     )
     assert result == {"fallback": "tiles"}
+
+
+def test_sarvam_translate_real_strings_and_placeholders() -> None:
+    _require_key("SARVAM_API_KEY")
+    from sarvamai import SarvamAI
+
+    source = json.loads(
+        (Path(__file__).parents[2] / "frontend" / "src" / "i18n" / "en.json").read_text(encoding="utf-8")
+    )
+    strings: list[str] = []
+
+    def collect(value: object) -> None:
+        if isinstance(value, str) and value:
+            strings.append(value)
+        elif isinstance(value, list):
+            for item in value:
+                collect(item)
+        elif isinstance(value, dict):
+            for key, item in value.items():
+                if key != "_meta":
+                    collect(item)
+
+    collect(source)
+    client = SarvamAI(api_subscription_key=os.environ["SARVAM_API_KEY"])
+    for target in ["hi-IN", "kn-IN", "ta-IN", "te-IN", "bn-IN"]:
+        for text in strings[:20]:
+            placeholders = re.findall(r"\{[^{}]+\}", text)
+            _budget("sarvam_translate")
+            result = client.text.translate(
+                input=text,
+                source_language_code="en-IN",
+                target_language_code=target,
+                model="sarvam-translate:v1",
+            )
+            translated = result.translated_text or ""
+            assert translated and all(placeholder in translated for placeholder in placeholders)
 
 
 @pytest.mark.parametrize("season", list(Season))

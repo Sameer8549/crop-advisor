@@ -15,4 +15,4 @@
 - Phase 1 agronomy data is conservative placeholder data and remains marked `TODO-VERIFY` pending source review.
 - Phase 2 uses the downloaded `ml/data/Crop_recommendation.csv`; only cotton, maize, rice, and tur are covered. The remaining requested crops are uncovered by this dataset.
 - Phase 3 translation execution is pending: `SARVAM_API_KEY` was not set, so `scripts/translate_i18n.py` was left ready but not run. Unreviewed languages fall back to English until machine translation is generated and reviewed.
-- Phase 4 live provider smoke tests are pending because `SARVAM_API_KEY` and `GNANI_API_KEY` are not set in the local environment. Mocked fallback/cache/matcher tests pass.
+- Phase 4 live smoke test passed with local environment keys: Sarvam Bulbul TTS returned audio and Sarvam Saaras STT returned a transcript for the fixed phrase `Continue`. Credentials remain in ignored `.env`; no key values were logged.

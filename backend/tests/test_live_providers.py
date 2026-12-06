@@ -7,12 +7,20 @@ LIVE_TEST_BUDGET per provider per test process.
 
 from __future__ import annotations
 
+import io
 import os
+import time
+import wave
 from pathlib import Path
 
 import pytest
 
 from app.config import get_settings
+from app.schemas import Season
+from app.services.matcher import match_transcript
+from app.services.outlook import get_outlook
+from app.services.stt import transcribe
+from app.services.tts import speak
 
 pytestmark = pytest.mark.live
 
@@ -47,3 +55,62 @@ def test_live_fixture_gate() -> None:
     if not fixture.exists():
         pytest.skip("live test skipped: backend/tests/fixtures/soil_card.jpg is missing")
     assert fixture.stat().st_size > 0
+
+
+def _wav_seconds(audio: bytes) -> float:
+    with wave.open(io.BytesIO(audio)) as stream:
+        return stream.getnframes() / stream.getframerate()
+
+
+def test_sarvam_bulbul_real_audio_and_cache() -> None:
+    _require_key("SARVAM_API_KEY")
+    languages = ["en-IN", "hi-IN", "kn-IN", "ml-IN", "mr-IN", "bn-IN", "ta-IN", "te-IN"]
+    prompts = [
+        "Choose your soil",
+        "Choose your season",
+        "Choose your rainfall",
+        "Choose your water",
+    ]
+    for language in languages:
+        for prompt in prompts:
+            _budget("sarvam")
+            unique = f"{prompt}. live verification {time.time_ns()}"
+            first = speak(unique, language)
+            assert hasattr(first, "audio") and first.audio
+            assert _wav_seconds(first.audio) > 0
+            second = speak(unique, language)
+            assert hasattr(second, "audio") and second.audio
+            assert second.provider == "cache"
+
+
+@pytest.mark.parametrize(
+    "language", ["kn-IN", "hi-IN", "ta-IN", "te-IN", "ml-IN", "mr-IN", "bn-IN"]
+)
+def test_sarvam_saaras_roundtrip_and_matcher(language: str) -> None:
+    _require_key("SARVAM_API_KEY")
+    _budget("sarvam")
+    generated = speak(f"Black soil live {language} {time.time_ns()}", language)
+    if not hasattr(generated, "audio"):
+        pytest.fail("Sarvam TTS did not return audio")
+    _budget("sarvam")
+    result = transcribe(generated.audio, language)
+    assert hasattr(result, "transcript") and result.transcript.strip()
+    assert match_transcript(result.transcript, language, "soil") is not None
+
+
+@pytest.mark.parametrize("season", list(Season))
+def test_open_meteo_real_outlook(season: Season) -> None:
+    points = [
+        (12.9716, 77.5946),
+        (12.2958, 76.6394),
+        (15.8497, 74.4977),
+        (17.3297, 76.8343),
+        (12.9141, 74.8560),
+        (13.9299, 75.5681),
+        (13.0033, 76.1004),
+        (16.2120, 77.3439),
+    ]
+    for lat, lon in points:
+        _budget("open_meteo")
+        result = get_outlook(lat, lon, season)
+        assert result is None or result["band"] in {"low", "medium", "high"}

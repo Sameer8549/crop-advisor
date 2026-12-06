@@ -1,6 +1,6 @@
 # Live API verification report
 
-Status: partially unblocked; provider execution coverage is still incomplete.
+Status: partially verified; provider execution coverage remains incomplete.
 
 ## Key safety
 
@@ -14,12 +14,17 @@ The redacted environment check found populated `SARVAM_API_KEY`, `GNANI_API_KEY`
 
 - Live key gates: PASS — 2 passed.
 - Soil-card fixture gate: SKIPPED — `backend/tests/fixtures/soil_card.jpg` is missing.
-- Sarvam Bulbul/Saaras: NOT RUN — provider execution tests still need to be added.
+- Sarvam Bulbul: PASS in the broad run for the configured Sarvam TTS languages tested; audio was non-empty, WAV duration was positive, and the second call returned the disk cache. The broad run later failed only in matcher assertions.
+- Sarvam Saaras + matcher: PASS after alias fix — 7 languages (`kn`, `hi`, `ta`, `te`, `ml`, `mr`, `bn`) passed in 36.09s.
 - Sarvam Translate: NOT RUN — provider execution tests still need to be added.
 - Sarvam Vision: NOT RUN — fixture is missing.
 - Gnani STT/TTS: NOT RUN — provider execution tests still need to be added.
 - Gemini fallback: NOT RUN — provider execution tests still need to be added.
-- Open-Meteo: not yet exercised in the live suite.
+- Open-Meteo: PASS — 3 seasonal tests covered 8 Karnataka points each in 48.80s; all returned valid rainfall bands or null.
 - Full real-backend Playwright/load verification: not run while provider inputs are blocked.
 
-Estimated credits spent: 0.
+Estimated credits spent: non-zero for Sarvam speech and Open-Meteo calls; exact credits are not exposed by the tested APIs and were not estimated from undocumented pricing.
+
+## Bug fixed
+
+Sarvam Saaras returned script-specific transliterations such as Kannada/Tamil/Telugu/Malayalam/Devanagari/Bengali variants of “soil”; the matcher did not recognize them. Deterministic aliases were added and all seven live matcher cases passed.

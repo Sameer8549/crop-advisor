@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { startOfflineQueue, clearOfflineData, queueFieldSync } from "./api/offlineQueue";
+import { SowingForecast } from "./features/SowingForecast";
 import { OtherCrops, WhatIf, SeasonMemory } from "./features/FarmerFeatures";
 import { farmerFeatureFlags } from "./features/config";
 import { seasonRecord, type SeasonRecord } from "./features/farmer";
@@ -562,7 +563,12 @@ function LocationScreen({
 
       {sheetOpen && (
         <div className="sheet-backdrop" role="presentation">
-          <div aria-modal="true" className="bottom-sheet" role="dialog">
+          <div
+            aria-modal="true"
+            aria-label="Location details"
+            className="bottom-sheet"
+            role="dialog"
+          >
             <span className="drag-handle" />
             <div className="sheet-heading">
               <div>
@@ -711,7 +717,12 @@ function FieldArt({ step, answer }: { step: number; answer: string }) {
 function SoilTestSheet({ onClose }: { onClose: () => void }) {
   return (
     <div className="sheet-backdrop soil-test-backdrop">
-      <div aria-modal="true" className="bottom-sheet soil-test-sheet" role="dialog">
+      <div
+        aria-modal="true"
+        aria-label="Soil colour and squeeze test"
+        className="bottom-sheet soil-test-sheet"
+        role="dialog"
+      >
         <span className="drag-handle" />
         <div className="sheet-heading">
           <div>
@@ -1354,7 +1365,7 @@ function WhySheet({
         </div>
         <Icon name={open ? "close" : "chevron"} />
       </button>
-      <div className="why-content">
+      <div className="why-content" hidden={!open}>
         {children}
         <div className="why-points">
           {crop.why.map((reason, index) => (
@@ -1433,7 +1444,12 @@ function CompareSheet({ onClose, crops }: { onClose: () => void; crops: CropResu
   ];
   return (
     <div className="sheet-backdrop result-backdrop">
-      <div aria-modal="true" className="bottom-sheet compare-sheet" role="dialog">
+      <div
+        aria-modal="true"
+        aria-label="Compare crops"
+        className="bottom-sheet compare-sheet"
+        role="dialog"
+      >
         <span className="drag-handle" />
         <div className="sheet-heading">
           <div>
@@ -1446,7 +1462,7 @@ function CompareSheet({ onClose, crops }: { onClose: () => void; crops: CropResu
             <Icon name="close" />
           </button>
         </div>
-        <div className="compare-table">
+        <div className="compare-table" role="region" aria-label="Crop comparison" tabIndex={0}>
           <div className="compare-head">
             <span />
             {crops.map((crop) => (
@@ -1527,7 +1543,12 @@ function ShareSheet({
 
   return (
     <div className="sheet-backdrop result-backdrop">
-      <div aria-modal="true" className="bottom-sheet share-sheet" role="dialog">
+      <div
+        aria-modal="true"
+        aria-label="Share crop result"
+        className="bottom-sheet share-sheet"
+        role="dialog"
+      >
         <span className="drag-handle" />
         <div className="sheet-heading">
           <div>
@@ -1600,6 +1621,7 @@ function Results({
   noStrongMatch,
   improve,
   excluded,
+  coordinates,
   onSave,
 }: {
   locale: Locale;
@@ -1608,6 +1630,7 @@ function Results({
   noStrongMatch: boolean;
   improve: RecommendationResponse["improve"];
   excluded: RecommendationResponse["excluded"];
+  coordinates?: { lat: number; lon: number } | null;
   onSave: (crop: CropResult) => void;
 }) {
   const selectedLanguage = languages.find((item) => item.locale === locale);
@@ -1737,6 +1760,11 @@ function Results({
       </div>
 
       <WhySheet crop={crop} onToggle={() => setWhyOpen(!whyOpen)} open={whyOpen}>
+        <SowingForecast
+          lat={coordinates?.lat}
+          lon={coordinates?.lon}
+          enabled={farmerFeatureFlags.sowingForecast}
+        />
         {farmerFeatureFlags.whatIf && <WhatIf answers={answers} locale={locale} />}
         {farmerFeatureFlags.otherCrops && <OtherCrops excluded={excluded} />}
       </WhySheet>
@@ -2402,7 +2430,12 @@ function SystemStates({
       </div>
       {installOpen && (
         <div className="sheet-backdrop">
-          <div aria-modal="true" className="bottom-sheet install-sheet" role="dialog">
+          <div
+            aria-modal="true"
+            aria-label="Install Crop Advisor"
+            className="bottom-sheet install-sheet"
+            role="dialog"
+          >
             <span className="drag-handle" />
             <div className="sheet-heading">
               <div>
@@ -2805,6 +2838,7 @@ export default function App() {
       {screen === "results" && (
         <Results
           answers={answers}
+          coordinates={coordinates}
           crops={cropResults}
           excluded={excluded}
           improve={improve}

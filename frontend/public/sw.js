@@ -14,7 +14,8 @@ self.addEventListener("activate", (event) =>
             .filter((key) => key.startsWith("crop-advisor-shell-") && key !== CACHE)
             .map((key) => caches.delete(key)),
         ),
-      ),
+      )
+      .then(() => self.clients.claim()),
   ),
 );
 self.addEventListener("fetch", (event) => {
@@ -22,7 +23,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
   if (
-    /^\/(api|recommend|outlook|voice|soil-card|feedback|fields|crops|languages|stats|health|ready)(\/|$)/.test(
+    /^\/(api|recommend|outlook|forecast|voice|soil-card|feedback|fields|crops|languages|stats|health|ready)(\/|$)/.test(
       url.pathname,
     )
   )

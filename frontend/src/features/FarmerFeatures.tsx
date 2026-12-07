@@ -3,6 +3,7 @@ import type { RecommendationResponse } from "../api/client";
 import {
   cropLabel,
   rerank,
+  rankingChanges,
   scenarioOptions,
   type CheckIn,
   type FieldAnswers,
@@ -61,7 +62,7 @@ export function WhatIf({ answers, locale }: { answers: FieldAnswers; locale: str
           setOpen(true);
         }}
       >
-        What if rain or water changes?
+        What if my field answers change?
       </button>
       <dialog
         ref={dialog}
@@ -84,29 +85,32 @@ export function WhatIf({ answers, locale }: { answers: FieldAnswers; locale: str
           </button>
         </div>
         <p>Offline preview · English fallback. Your saved result and answers stay unchanged.</p>
-        <p>
-          Soil: {answers.soil} · Season: {answers.season}
-        </p>
         <div className="grid gap-4 py-4">
-          {(["rain", "water"] as const).map((key) => (
-            <label key={key}>
-              <span>{key === "rain" ? "Rainfall" : "Water source"}</span>
-              <select
-                className="w-full min-h-12"
-                value={draft[key]}
-                onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}
-              >
+          {(["soil", "season", "rain", "water"] as const).map((key) => (
+            <fieldset key={key}>
+              <legend>
+                {{ soil: "Soil", season: "Season", rain: "Rainfall", water: "Water source" }[key]}
+              </legend>
+              <div className="scenario-chips">
                 {scenarioOptions[key].map((value) => (
-                  <option key={value}>{value}</option>
+                  <button
+                    type="button"
+                    key={value}
+                    aria-pressed={draft[key] === value}
+                    onClick={() => setDraft({ ...draft, [key]: value })}
+                  >
+                    {value}
+                  </button>
                 ))}
-              </select>
-            </label>
+              </div>
+            </fieldset>
           ))}
         </div>
         <p>TODO-VERIFY: local rule scores and crop suitability require expert review.</p>
         <p>Source: bundled backend/app/data/crops.json; agronomy approval pending.</p>
         <div aria-live="polite" aria-atomic="true">
           <h3>Local ranking</h3>
+          <p>{rankingChanges(answers, draft).join(". ") || "Ranking unchanged."}</p>
           {ranked.length ? (
             <ol>
               {ranked.map(({ crop, score }, index) => {

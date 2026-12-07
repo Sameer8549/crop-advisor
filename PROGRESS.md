@@ -25,6 +25,8 @@
 
 ## Verification status
 
+- IN PROGRESS — Follow-up fixes: closed Why-sheet content is hidden from keyboard/accessibility navigation; mobile clipping checks distinguish reachable scroll content from actual clipping. Focused Chromium flow and the corrected real Hindi soil matcher passed. Expanded Chromium selection is running; no complete-matrix claim is made. What-if now exposes all four factors and describes actual ranking changes, still disabled pending acceptance. PWA icons, first-load service-worker control, site metadata and Lighthouse report-shape handling were corrected; fresh Lighthouse measurement is required. Exact recorded counts belong in `docs/TEST_RESULTS.md`.
+
 - IN PROGRESS — Interrupted changes integrated: offline queue types and reconnect race fixed, anonymous field metadata sync and forecast route registered, queue clearing wired to Clear my data. Frontend TypeScript/unit/build checks and deterministic Python 3.11 tests ran successfully; authoritative regenerated results are being collected in `docs/TEST_RESULTS.md`.
 - IN PROGRESS — Actual real-backend Chromium recommendation/save/reload flow ran successfully. Full mobile matrix, remaining provider/UI flows, Lighthouse thresholds and flagged-feature browser acceptance remain open. Public NCERT image is blank; positive nutrient extraction still requires a completed card with reviewed expected values.
 
@@ -40,9 +42,16 @@
 
 - DONE — Backend pytest and Ruff check/format; exact counts are in `docs/TEST_RESULTS.md`.
 - DONE — Frontend lockfile exists and is tracked.
-- BLOCKED — pip-audit advisory lookup; it was installed, but the service query did not complete.
-- BLOCKED — pnpm audit and frontend reruns; npm registry returned `ENOTFOUND` while restoring `node_modules`.
-- BLOCKED — Playwright browser matrix; package install and browser binaries are unavailable, with the exact root cause in `docs/RUN_ON_LAPTOP.md`.
-- BLOCKED — Lighthouse; package/browser/network tooling is unavailable.
-- NOT STARTED — Vulnerability upgrades based on audit output, because no audit report was obtained.
+- DONE — Direct pinned-package pip audit and frontend dependency audit executed; see `docs/TEST_RESULTS.md` for exact results and scope.
+- DONE — Python 3.11 environment, frontend dependencies and browser binaries restored outside OneDrive.
+- IN PROGRESS — Full mobile matrix now executes; actual UI/accessibility failures remain and subsequent fixes require complete reruns.
+- IN PROGRESS — Stateful Lighthouse runs now produce actual JSON; performance, SEO and PWA acceptance remain open.
+- DONE — Vulnerable multipart dependency upgraded; audit evidence is in the regenerated report.
 - IN PROGRESS — Phase 8A verification script correction, model/runtime alignment, and complete environment-owned verification. Current authoritative result is `docs/TEST_RESULTS.md`; overall status remains NOT READY while any required check is PARTIAL, FAIL, or BLOCKED.
+
+## Current external gates
+
+- BLOCKED — Sarvam Vision returned HTTP 404 on actual document extraction. Provider/account endpoint availability must be resolved; no invented endpoint substituted.
+- BLOCKED — Gemini returned HTTP 401. User must supply an authorized key locally in `backend/.env`.
+- BLOCKED — Positive nutrient extraction requires a completed card with reviewed expected values. The public NCERT fixture is blank and supports only blank/no-invention checks.
+- IN PROGRESS — Hindi matcher correction, accessibility corrections and build-time PWA icon generation were implemented after the full collector run; pending tests must not be inferred from earlier PASS entries.

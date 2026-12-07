@@ -104,7 +104,8 @@ def test_sarvam_saaras_roundtrip_and_matcher(language: str) -> None:
     _budget("sarvam")
     transcript = _sarvam_transcribe(audio, language, "sarvam-live.wav", "audio/wav")
     assert transcript.strip()
-    assert match_transcript(transcript, language, "soil") is not None
+    matched = match_transcript(transcript, language, "soil")
+    assert matched == {"field": "soil", "value": "black"}
 
 
 @pytest.mark.parametrize(

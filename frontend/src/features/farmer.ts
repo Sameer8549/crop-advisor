@@ -29,9 +29,23 @@ const values = {
   },
 } as const;
 export const scenarioOptions = {
+  soil: Object.keys(values.soil),
+  season: Object.keys(values.season),
   rain: Object.keys(values.rain),
   water: Object.keys(values.water),
 };
+export function rankingChanges(answers: FieldAnswers, draft: FieldAnswers) {
+  const before = rerank(answers);
+  return rerank(draft).flatMap(({ crop }, index) => {
+    const previous = before.findIndex((item) => item.crop.id === crop.id);
+    if (previous === index) return [];
+    return [
+      previous < 0
+        ? `${crop.names.en} enters at position ${index + 1}`
+        : `${crop.names.en} moves from position ${previous + 1} to ${index + 1}`,
+    ];
+  });
+}
 export function rerank(answers: FieldAnswers) {
   const mapped = Object.fromEntries(
     Object.entries(values).map(([key, options]) => {

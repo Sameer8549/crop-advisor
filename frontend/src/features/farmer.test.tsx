@@ -2,7 +2,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import crops from "../../../backend/app/data/crops.json";
 import { OtherCrops, SeasonMemory, WhatIf } from "./FarmerFeatures";
-import { cropLabel, rerank, seasonRecord, type FieldAnswers } from "./farmer";
+import {
+  cropLabel,
+  rerank,
+  rankingChanges,
+  scenarioOptions,
+  seasonRecord,
+  type FieldAnswers,
+} from "./farmer";
 import { farmerFeatureFlags } from "./config";
 
 const answers: FieldAnswers = {
@@ -14,6 +21,20 @@ const answers: FieldAnswers = {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("local what-if", () => {
+  it("offers all four factors and describes real ranking changes", () => {
+    expect(Object.keys(scenarioOptions)).toEqual(["soil", "season", "rain", "water"]);
+    expect(rankingChanges(answers, answers)).toEqual([]);
+    const changed = { ...answers, rain: "High", water: "Canal" };
+    expect(rankingChanges(answers, changed).length).toBeGreaterThan(0);
+    const before = rerank(answers);
+    rerank(changed).forEach(({ crop }, index) => {
+      const previous = before.findIndex((item) => item.crop.id === crop.id);
+      if (previous >= 0 && previous !== index)
+        expect(rankingChanges(answers, changed)).toContain(
+          `${crop.names.en} moves from position ${previous + 1} to ${index + 1}`,
+        );
+    });
+  });
   it("reranks a changed scenario without requests or mutating original answers", () => {
     const fetch = vi.fn(() => {
       throw new Error("Network is forbidden");
@@ -151,6 +172,11 @@ describe("season memory", () => {
     expect(html).not.toContain("Kharif");
   });
   it("keeps feature defaults off pending integration acceptance", () => {
-    expect(farmerFeatureFlags).toEqual({ whatIf: false, otherCrops: false, seasonMemory: false });
+    expect(farmerFeatureFlags).toEqual({
+      whatIf: false,
+      otherCrops: false,
+      seasonMemory: false,
+      sowingForecast: false,
+    });
   });
 });

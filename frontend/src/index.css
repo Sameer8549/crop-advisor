@@ -23,8 +23,10 @@
   --border: 3px solid var(--ink);
   --hard-shadow: 4px 4px 0 var(--ink);
   --font-anek:
-    "Anek Latin Variable", "Anek Kannada Variable", "Anek Devanagari Variable", "Anek Telugu Variable", "Anek Tamil Variable", "Anek Malayalam Variable",
-    "Anek Gujarati Variable", "Anek Gurmukhi Variable", "Anek Odia Variable", "Anek Bangla Variable", "Noto Sans Variable", sans-serif;
+    "Anek Latin Variable", "Anek Kannada Variable", "Anek Devanagari Variable",
+    "Anek Telugu Variable", "Anek Tamil Variable", "Anek Malayalam Variable",
+    "Anek Gujarati Variable", "Anek Gurmukhi Variable", "Anek Odia Variable",
+    "Anek Bangla Variable", "Noto Sans Variable", sans-serif;
 }
 
 @layer base {
@@ -1351,12 +1353,49 @@
   margin-top: 12px;
 }
 
+.scenario-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-block: 8px;
+}
+
+.scenario-chips button {
+  min-height: 48px;
+  padding: 8px 12px;
+  color: var(--ink);
+  background: var(--mist);
+  border: var(--border);
+  border-radius: var(--radius-chip);
+}
+
+.scenario-chips button[aria-pressed="true"] {
+  background: var(--marigold);
+}
+
 .options-0 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .options-1 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.options-1 .question-option,
+.options-2 .question-option {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.options-1 .question-option > span:nth-child(2),
+.options-2 .question-option > span:nth-child(2) {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+
+button {
+  min-width: 48px;
+  min-height: 48px;
 }
 
 .options-2 {
@@ -1399,6 +1438,7 @@
 .question-option > span:nth-child(2) {
   display: flex;
   min-width: 0;
+  max-width: 100%;
   flex-direction: column;
 }
 
@@ -1409,8 +1449,9 @@
 }
 
 .question-option small {
+  overflow-wrap: anywhere;
   margin-top: 3px;
-  color: #5d536b;
+  color: var(--ink);
   font-size: 10px;
   line-height: 1.1;
 }
@@ -1759,7 +1800,7 @@
 }
 
 .scan-actions > button:last-child {
-  min-height: 46px;
+  min-height: 48px;
   color: var(--ink);
   font-weight: 700;
 }
@@ -2062,7 +2103,7 @@
 .rank-pill,
 .compare-button {
   display: inline-flex;
-  min-height: 38px;
+  min-height: 48px;
   padding: 7px 10px;
   align-items: center;
   color: var(--ink);
@@ -2336,7 +2377,7 @@
 }
 
 .compare-button {
-  min-height: 40px;
+  min-height: 48px;
   background: var(--mist);
 }
 
@@ -2588,6 +2629,11 @@
   overflow-x: auto;
   border: var(--border);
   border-radius: 18px;
+}
+
+.compare-head .bougainvillea,
+.compare-head .indigo {
+  color: white;
 }
 
 .compare-head,
@@ -3490,8 +3536,8 @@
 
 .text-size-setting button {
   display: grid;
-  width: 42px;
-  height: 42px;
+  width: 48px;
+  height: 48px;
   place-items: center;
   border: 2px solid var(--ink);
   border-radius: 10px;
@@ -4110,8 +4156,8 @@
   }
 
   .text-size-setting button {
-    width: 38px;
-    height: 40px;
+    width: 48px;
+    height: 48px;
   }
 
   .field-last-result {

@@ -12,9 +12,20 @@ export default defineConfig(({ mode }) => {
   const emitSourcemaps = mode === "development";
   const backendTarget = process.env.LIVE_API_BASE_URL || "http://127.0.0.1:8000";
   const apiProxy = Object.fromEntries(
-    ["/recommend", "/outlook", "/voice", "/soil-card", "/feedback", "/crops", "/languages", "/stats", "/health", "/ready"].map(
-      (route) => [route, backendTarget],
-    ),
+    [
+      "/recommend",
+      "/outlook",
+      "/forecast",
+      "/voice",
+      "/soil-card",
+      "/feedback",
+      "/fields/sync",
+      "/crops",
+      "/languages",
+      "/stats",
+      "/health",
+      "/ready",
+    ].map((route) => [route, backendTarget]),
   );
 
   return {

@@ -1,4 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { startOfflineQueue, clearOfflineData, queueFieldSync } from "./api/offlineQueue";
+import { OtherCrops, WhatIf, SeasonMemory } from "./features/FarmerFeatures";
+import { farmerFeatureFlags } from "./features/config";
+import { seasonRecord, type SeasonRecord } from "./features/farmer";
 import enI18n from "./i18n/en.json";
 import hiI18n from "./i18n/hi.json";
 import knI18n from "./i18n/kn.json";
@@ -1309,10 +1313,12 @@ function WhySheet({
   crop,
   open,
   onToggle,
+  children,
 }: {
   crop: CropResult;
   open: boolean;
   onToggle: () => void;
+  children?: ReactNode;
 }) {
   const months = [
     "Jan",
@@ -1349,6 +1355,7 @@ function WhySheet({
         <Icon name={open ? "close" : "chevron"} />
       </button>
       <div className="why-content">
+        {children}
         <div className="why-points">
           {crop.why.map((reason, index) => (
             <p key={reason}>
@@ -1592,6 +1599,7 @@ function Results({
   crops,
   noStrongMatch,
   improve,
+  excluded,
   onSave,
 }: {
   locale: Locale;
@@ -1599,6 +1607,7 @@ function Results({
   crops: CropResult[];
   noStrongMatch: boolean;
   improve: RecommendationResponse["improve"];
+  excluded: RecommendationResponse["excluded"];
   onSave: (crop: CropResult) => void;
 }) {
   const selectedLanguage = languages.find((item) => item.locale === locale);
@@ -1613,11 +1622,18 @@ function Results({
   const strongMatches = crops.filter((item) => item.score >= 3);
 
   if (noStrongMatch || strongMatches.length < 1)
-    return <NoStrongMatch crops={crops} improve={improve} />;
+    return (
+      <>
+        <NoStrongMatch crops={crops} improve={improve} />
+        {farmerFeatureFlags.whatIf && <WhatIf answers={answers} locale={locale} />}
+        {farmerFeatureFlags.otherCrops && <OtherCrops excluded={excluded} />}
+      </>
+    );
 
   const move = (direction: number) => {
     setActive((current) => Math.max(0, Math.min(crops.length - 1, current + direction)));
     setWhyOpen(false);
+    setSaved(false);
   };
 
   return (
@@ -1708,7 +1724,10 @@ function Results({
               aria-pressed={active === index}
               className={item.tone}
               key={item.name}
-              onClick={() => setActive(index)}
+              onClick={() => {
+                setActive(index);
+                setSaved(false);
+              }}
               type="button"
             >
               <Icon name="sprout" size={18} />
@@ -1717,7 +1736,10 @@ function Results({
         </div>
       </div>
 
-      <WhySheet crop={crop} onToggle={() => setWhyOpen(!whyOpen)} open={whyOpen} />
+      <WhySheet crop={crop} onToggle={() => setWhyOpen(!whyOpen)} open={whyOpen}>
+        {farmerFeatureFlags.whatIf && <WhatIf answers={answers} locale={locale} />}
+        {farmerFeatureFlags.otherCrops && <OtherCrops excluded={excluded} />}
+      </WhySheet>
       {compareOpen && <CompareSheet crops={crops} onClose={() => setCompareOpen(false)} />}
       {shareOpen && (
         <ShareSheet answers={answers} crop={crop} onClose={() => setShareOpen(false)} />
@@ -1734,6 +1756,7 @@ type SavedField = {
   result: string;
   date: string;
   checkIn?: { answer: string; note: string; date: string };
+  seasonRecord?: SeasonRecord;
 };
 
 function InnerHeader({
@@ -1857,6 +1880,9 @@ function MyFields({
                   <strong>{field.result}</strong>
                   <small>{field.date}</small>
                 </div>
+                {farmerFeatureFlags.seasonMemory && (
+                  <SeasonMemory record={field.seasonRecord} checkIn={field.checkIn} />
+                )}
                 {field.checkIn && (
                   <div className="check-in-saved">
                     <Icon name="check" size={17} /> Last check-in: {field.checkIn.answer}
@@ -1887,23 +1913,14 @@ function SeasonCheckIn({
   onSaved: () => void;
   onFeedback: (outcome: "great" | "okay" | "bad") => void;
 }) {
-  const [answer, setAnswer] = useState("");
-  const [recording, setRecording] = useState(false);
-  const [note, setNote] = useState("");
+  const [answer, setAnswer] = useState(field.checkIn?.answer ?? "");
+  const [note, setNote] = useState(field.checkIn?.note ?? "");
   const [thanks, setThanks] = useState(false);
   const choices = [
     { label: "Great", face: "smile", detail: "I would grow it again", tone: "lime" },
     { label: "Okay", face: "flat", detail: "Some things worked", tone: "marigold" },
     { label: "Not good", face: "sad", detail: "It did not work for me", tone: "chilli" },
   ];
-
-  const record = () => {
-    setRecording(true);
-    window.setTimeout(() => {
-      setRecording(false);
-      setNote("The crop handled the dry weeks well.");
-    }, 1100);
-  };
 
   if (thanks) {
     return (
@@ -1953,15 +1970,13 @@ function SeasonCheckIn({
         ))}
       </div>
       <div className="voice-note">
-        <div>
-          <strong>Add a short voice note</strong>
-          <small>Optional · one sentence</small>
-        </div>
-        <button className={recording ? "is-recording" : ""} onClick={record} type="button">
-          <Icon name="mic" />
-          {recording ? "Listening…" : "Record"}
-        </button>
-        {note && <p>“{note}”</p>}
+        <label htmlFor="season-note">Add a short note (optional)</label>
+        <textarea
+          id="season-note"
+          className="w-full min-h-24"
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+        />
       </div>
       <div className="check-in-action">
         <PrimaryButton
@@ -2457,7 +2472,11 @@ function Home({
         <header className="home-topbar">
           <Logo light />
           <div className="utility-chips">
-            <button aria-label={`${t.changeLanguage}: ${languageLabel}`} onClick={onLanguage} type="button">
+            <button
+              aria-label={`${t.changeLanguage}: ${languageLabel}`}
+              onClick={onLanguage}
+              type="button"
+            >
               <Icon name="language" size={18} />
               <span>{languageLabel}</span>
             </button>
@@ -2529,6 +2548,7 @@ function Home({
 }
 
 export default function App() {
+  useEffect(() => startOfflineQueue(), []);
   const [screen, setScreen] = useState<Screen>("splash");
   const [locale, setLocale] = useState<Locale>("en-IN");
   const [languageLabel, setLanguageLabel] = useState("English");
@@ -2559,6 +2579,9 @@ export default function App() {
   const [coordinates, setCoordinates] = useState<{ lat: number; lon: number } | null>(null);
   const [rainBand, setRainBand] = useState("Medium");
   const [cropResults, setCropResults] = useState<CropResult[]>(sampleCrops);
+  const [excluded, setExcluded] = useState<RecommendationResponse["excluded"]>([]);
+  const [resultSource, setResultSource] = useState("");
+  const [resultAnswers, setResultAnswers] = useState<Answers | null>(null);
   const [improve, setImprove] = useState<RecommendationResponse["improve"]>([]);
   const [noStrongMatch, setNoStrongMatch] = useState(false);
   const [recommendationError, setRecommendationError] = useState("");
@@ -2584,25 +2607,43 @@ export default function App() {
     window.setTimeout(() => setToast(null), 1800);
   };
 
-  const addField = () => {
-    setBusy("Saving your field…");
+  const addField = (selectedCrop?: CropResult) => {
+    const crop = selectedCrop ?? (resultAnswers ? cropResults[0] : undefined);
+    if (!crop || !resultAnswers) {
+      setQuestionStart(0);
+      setScreen("questions");
+      return;
+    }
+    const now = new Date();
     const nextField: SavedField = {
-      id: Date.now(),
-      name: fields.length ? `North plot ${fields.length + 1}` : "Home field",
-      soil: fields.length % 2 ? "Red soil" : "Black / Regur soil",
-      tone: fields.length % 2 ? "soil-red" : "soil-black",
-      result: cropResults[0] ? `${cropResults[0].name} · ${cropResults[0].fit}` : "No result yet",
-      date: new Date().toLocaleDateString("en-IN"),
+      id: now.getTime(),
+      name: fields.length ? `Field ${fields.length + 1}` : "Home field",
+      soil: resultAnswers.soil,
+      tone: resultAnswers.soil === "Black / Regur" ? "soil-black" : "soil-red",
+      result: `${crop.name} · ${crop.fit}`,
+      date: now.toLocaleDateString("en-IN"),
+      seasonRecord: seasonRecord(crop, resultAnswers, resultSource, now.toISOString()),
     };
-    window.setTimeout(() => {
-      setFields((current) => [...current, nextField]);
-      setBusy("");
-      showToast("Saved");
-    }, 650);
+    setFields((current) => [...current, nextField]);
+    const anonId = localStorage.getItem("crop-advisor-anon-id") || crypto.randomUUID();
+    localStorage.setItem("crop-advisor-anon-id", anonId);
+    void queueFieldSync({
+      anon_id: anonId,
+      field_id: String(nextField.id),
+      soil: nextField.soil,
+      crop_id: crop.name.toLowerCase(),
+      fit: crop.fit,
+      saved_at: now.toISOString(),
+    }).catch(() => showToast("Saved on this phone; sync unavailable", "cross"));
+    showToast("Saved");
   };
 
   const runRecommendation = async () => {
     setRecommendationError("");
+    setExcluded([]);
+    setImprove([]);
+    setNoStrongMatch(false);
+    setResultAnswers({ ...answers });
     try {
       const response = await recommend({
         soil: apiEnum(answers.soil) as Soil,
@@ -2613,9 +2654,17 @@ export default function App() {
         soil_card: soilCard,
       });
       setCropResults(toCropResults(response));
+      setExcluded(response.excluded ?? []);
+      setResultSource(
+        `Backend rules ${response.rules_version}; TODO-VERIFY: agronomy approval pending`,
+      );
       setImprove(response.improve);
       setNoStrongMatch(response.no_strong_match);
     } catch {
+      setCropResults([]);
+      setResultSource(
+        "Bundled backend/app/data/crops.json; TODO-VERIFY: agronomy approval pending",
+      );
       const offline = offlineRecommend({
         soil: apiEnum(answers.soil) as Soil,
         season: apiEnum(answers.season) as Season,
@@ -2757,6 +2806,7 @@ export default function App() {
         <Results
           answers={answers}
           crops={cropResults}
+          excluded={excluded}
           improve={improve}
           locale={locale}
           noStrongMatch={noStrongMatch}
@@ -2795,7 +2845,7 @@ export default function App() {
       {screen === "fields" && (
         <MyFields
           fields={fields}
-          onAdd={addField}
+          onAdd={() => addField()}
           onBack={() => setScreen("home")}
           onCheckIn={(field) => {
             setActiveField(field);
@@ -2825,7 +2875,11 @@ export default function App() {
               anon_id: crypto.randomUUID(),
               crop_id: activeField.result.split(" · ")[0] || "unknown",
               outcome,
-            });
+            })
+              .then((result) => {
+                if (result.queued) showToast("Feedback will send when online");
+              })
+              .catch(() => showToast("Feedback could not be saved", "cross"));
           }}
           onSaved={() => {
             setScreen("fields");
@@ -2840,11 +2894,17 @@ export default function App() {
           onBack={() => setScreen("home")}
           onClear={() => {
             setBusy("Clearing saved data…");
-            window.setTimeout(() => {
-              setFields([]);
-              setBusy("");
-              showToast("Cleared");
-            }, 650);
+            void clearOfflineData()
+              .then(() => {
+                setFields([]);
+                localStorage.removeItem("crop-advisor-anon-id");
+                setBusy("");
+                showToast("Cleared");
+              })
+              .catch(() => {
+                setBusy("");
+                showToast("Could not clear offline storage", "cross");
+              });
           }}
           onContrast={() => {
             setHighContrast(!highContrast);

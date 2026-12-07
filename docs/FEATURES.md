@@ -5,14 +5,14 @@ Each feature is controlled by backend settings or a frontend capability check. D
 | Feature | Status | Flag / fallback |
 | --- | --- | --- |
 | Live Sarvam realtime STT | Planned | `feature_realtime_voice=false`; REST STT fallback |
-| Results what-if mode | Planned | `feature_what_if=true`; local rules engine |
-| Online status and offline queue | Planned | `feature_offline_sync=true`; localStorage queue |
-| Why not? excluded-crop explanations | Contract added | `feature_why_not=true`; deterministic blocking factor |
-| Forecast sowing days | Planned | `feature_sowing_forecast=true`; forecast endpoint, clearly labelled |
-| Season memory and rotation | Planned | `feature_season_memory=true`; rotation remains `TODO-VERIFY` |
+| Results what-if mode | Implemented, flagged off pending browser acceptance | frontend `farmerFeatureFlags.whatIf=false`; local rules engine |
+| Offline queue | Implemented and wired; browser acceptance pending | IndexedDB feedback/anonymous field metadata, reconnect and Background Sync; failed sends retained |
+| Why not? excluded-crop explanations | Backend and UI implemented; UI flagged off pending acceptance | frontend `farmerFeatureFlags.otherCrops=false`; English fallback is labelled |
+| Forecast sowing days | Forecast service/component implemented; timeline wiring pending | `/forecast`; rain-expected/dry labels are weather only, not verified sowing advice |
+| Season memory and rotation | Actual-result memory implemented, flagged off pending acceptance | frontend `farmerFeatureFlags.seasonMemory=false`; no unverified rotation crop is suggested |
 | Agmarknet indicative prices | Disabled | `feature_mandi_prices=false`; requires `DATA_GOV_IN_API_KEY` |
 | Device share card / WhatsApp fallback | Existing capability | Web Share, then `wa.me` or image download |
-| Kisan Call Centre | Available | `tel:18001801551`; official number verified from government sources |
+| Kisan Call Centre | Number documented; UI integration not yet verified | `tel:18001801551`; requires final UI acceptance |
 | District auto-detect | Disabled | `feature_district_lookup=false`; manual district selection retained |
 
 Provider APIs, prices, and agronomy claims must remain behind their flags and live-test budget. No price is used for crop ranking.

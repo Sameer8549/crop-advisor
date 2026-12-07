@@ -1,3 +1,5 @@
+import { queueFeedback, flushOfflineQueue } from "./offlineQueue";
+
 const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 
 export type RecommendationRequest = {
@@ -99,14 +101,23 @@ export async function parseSoilCard(image: Blob) {
   };
 }
 
-export function submitFeedback(payload: {
+export async function submitFeedback(payload: {
   anon_id: string;
   crop_id: string;
   outcome: "great" | "okay" | "bad";
   district?: string;
 }) {
-  return request<{ saved: boolean }>("/feedback", {
-    method: "POST",
-    body: JSON.stringify(payload),
-  });
+  if (navigator.onLine !== false) {
+    try {
+      return await request<{ saved: boolean; queued?: boolean }>("/feedback", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+    } catch {
+      /* Persist for reconnect below. */
+    }
+  }
+  await queueFeedback(payload);
+  void flushOfflineQueue().catch(() => undefined);
+  return { saved: false, queued: true };
 }

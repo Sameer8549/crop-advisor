@@ -2,6 +2,7 @@
 __pycache__/
 *.py[cod]
 .venv/
+.python/
 venv/
 .pytest_cache/
 *.sqlite3
@@ -11,6 +12,9 @@ node_modules/
 frontend/e2e/screenshots/
 frontend/e2e/report/
 frontend/test-results/
+frontend/e2e/results.json
+frontend/e2e/artifacts/
+frontend/e2e/focused-artifacts/
 dist/
 .vite/
 

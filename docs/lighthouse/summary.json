@@ -1,0 +1,383 @@
+{
+  "status": "fail",
+  "thresholds": {
+    "performance": 0.9,
+    "accessibility": 0.9,
+    "best-practices": 0.9,
+    "seo": 0.9
+  },
+  "steps": [
+    {
+      "name": "Cold startup navigation (not home)",
+      "mode": "navigation",
+      "scores": {
+        "performance": 0.56,
+        "accessibility": 1,
+        "best-practices": 1,
+        "seo": 1
+      },
+      "failedAudits": [
+        {
+          "id": "first-contentful-paint",
+          "title": "First Contentful Paint",
+          "score": 0.36,
+          "displayValue": "3.4 s"
+        },
+        {
+          "id": "largest-contentful-paint",
+          "title": "Largest Contentful Paint",
+          "score": 0.31,
+          "displayValue": "4.8 s"
+        },
+        {
+          "id": "speed-index",
+          "title": "Speed Index",
+          "score": 0.76,
+          "displayValue": "4.3 s"
+        },
+        {
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0.39,
+          "displayValue": "750 ms"
+        },
+        {
+          "id": "max-potential-fid",
+          "title": "Max Potential First Input Delay",
+          "score": 0.03,
+          "displayValue": "630 ms"
+        },
+        {
+          "id": "interactive",
+          "title": "Time to Interactive",
+          "score": 0.79,
+          "displayValue": "4.8 s"
+        },
+        {
+          "id": "unused-css-rules",
+          "title": "Reduce unused CSS",
+          "score": 0,
+          "displayValue": "Est savings of 38 KiB",
+          "nodes": []
+        },
+        {
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0,
+          "displayValue": "Est savings of 44 KiB",
+          "nodes": []
+        },
+        {
+          "id": "llms-txt",
+          "title": "llms.txt does not follow recommendations",
+          "score": 0,
+          "nodes": []
+        },
+        {
+          "id": "ard-schema",
+          "title": "ARD manifest is invalid",
+          "score": 0,
+          "nodes": []
+        },
+        {
+          "id": "lcp-breakdown-insight",
+          "title": "LCP breakdown",
+          "score": 0,
+          "nodes": []
+        },
+        {
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "nodes": []
+        },
+        {
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0,
+          "displayValue": "Est savings of 300 ms",
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "name": "Home snapshot",
+      "mode": "snapshot",
+      "scores": {
+        "performance": null,
+        "accessibility": 1,
+        "best-practices": 1,
+        "seo": 1
+      },
+      "failedAudits": [
+        {
+          "id": "llms-txt",
+          "title": "llms.txt does not follow recommendations",
+          "score": 0,
+          "nodes": []
+        },
+        {
+          "id": "ard-schema",
+          "title": "ARD manifest is invalid",
+          "score": 0,
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "name": "Home to question interaction",
+      "mode": "timespan",
+      "scores": {
+        "performance": 0.91,
+        "best-practices": 1
+      },
+      "failedAudits": [
+        {
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0.83,
+          "displayValue": "260 ms"
+        },
+        {
+          "id": "interaction-to-next-paint",
+          "title": "Interaction to Next Paint",
+          "score": 0.31,
+          "displayValue": "710 ms"
+        },
+        {
+          "id": "inp-breakdown-insight",
+          "title": "INP breakdown",
+          "score": 0,
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "name": "Question snapshot",
+      "mode": "snapshot",
+      "scores": {
+        "performance": null,
+        "accessibility": 1,
+        "best-practices": 1,
+        "seo": 1
+      },
+      "failedAudits": [
+        {
+          "id": "llms-txt",
+          "title": "llms.txt does not follow recommendations",
+          "score": 0,
+          "nodes": []
+        },
+        {
+          "id": "ard-schema",
+          "title": "ARD manifest is invalid",
+          "score": 0,
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "name": "Questionnaire to real backend results",
+      "mode": "timespan",
+      "scores": {
+        "performance": 0.65,
+        "best-practices": 1
+      },
+      "failedAudits": [
+        {
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0.35,
+          "displayValue": "820 ms"
+        },
+        {
+          "id": "interaction-to-next-paint",
+          "title": "Interaction to Next Paint",
+          "score": 0.29,
+          "displayValue": "730 ms"
+        },
+        {
+          "id": "mainthread-work-breakdown",
+          "title": "Minimize main-thread work",
+          "score": 0,
+          "displayValue": "3.6 s",
+          "nodes": []
+        },
+        {
+          "id": "inp-breakdown-insight",
+          "title": "INP breakdown",
+          "score": 0,
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "name": "Results snapshot (real backend)",
+      "mode": "snapshot",
+      "scores": {
+        "performance": null,
+        "accessibility": 1,
+        "best-practices": 1,
+        "seo": 1
+      },
+      "failedAudits": [
+        {
+          "id": "llms-txt",
+          "title": "llms.txt does not follow recommendations",
+          "score": 0,
+          "nodes": []
+        },
+        {
+          "id": "ard-schema",
+          "title": "ARD manifest is invalid",
+          "score": 0,
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "name": "Return via normal startup navigation",
+      "mode": "navigation",
+      "scores": {
+        "performance": 0.88,
+        "accessibility": 1,
+        "best-practices": 1,
+        "seo": 1
+      },
+      "failedAudits": [
+        {
+          "id": "largest-contentful-paint",
+          "title": "Largest Contentful Paint",
+          "score": 0.95,
+          "displayValue": "2.2 s"
+        },
+        {
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0.63,
+          "displayValue": "440 ms"
+        },
+        {
+          "id": "max-potential-fid",
+          "title": "Max Potential First Input Delay",
+          "score": 0.46,
+          "displayValue": "260 ms"
+        },
+        {
+          "id": "interactive",
+          "title": "Time to Interactive",
+          "score": 0.98,
+          "displayValue": "2.5 s"
+        },
+        {
+          "id": "llms-txt",
+          "title": "llms.txt does not follow recommendations",
+          "score": 0,
+          "nodes": []
+        },
+        {
+          "id": "ard-schema",
+          "title": "ARD manifest is invalid",
+          "score": 0,
+          "nodes": []
+        },
+        {
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "nodes": []
+        },
+        {
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0,
+          "displayValue": "Est savings of 130 ms",
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "name": "Home to settings interaction",
+      "mode": "timespan",
+      "scores": {
+        "performance": 0.98,
+        "best-practices": 1
+      },
+      "failedAudits": [
+        {
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0.97,
+          "displayValue": "120 ms"
+        },
+        {
+          "id": "interaction-to-next-paint",
+          "title": "Interaction to Next Paint",
+          "score": 0.85,
+          "displayValue": "230 ms"
+        },
+        {
+          "id": "inp-breakdown-insight",
+          "title": "INP breakdown",
+          "score": 0,
+          "nodes": []
+        }
+      ]
+    },
+    {
+      "name": "Settings snapshot",
+      "mode": "snapshot",
+      "scores": {
+        "performance": null,
+        "accessibility": 1,
+        "best-practices": 1,
+        "seo": 1
+      },
+      "failedAudits": [
+        {
+          "id": "llms-txt",
+          "title": "llms.txt does not follow recommendations",
+          "score": 0,
+          "nodes": []
+        },
+        {
+          "id": "ard-schema",
+          "title": "ARD manifest is invalid",
+          "score": 0,
+          "nodes": []
+        }
+      ]
+    }
+  ],
+  "pwa": {
+    "secureContext": true,
+    "serviceWorkerActive": true,
+    "serviceWorkerControlled": true,
+    "manifestUrl": "http://127.0.0.1:4173/manifest.webmanifest",
+    "manifestErrors": [],
+    "installabilityErrors": [],
+    "icons": [
+      {
+        "size": 192,
+        "valid": true
+      },
+      {
+        "size": 512,
+        "valid": true
+      }
+    ],
+    "pass": true,
+    "note": "Chromium installability diagnostics and manifest/service-worker checks; no synthetic Lighthouse PWA score."
+  },
+  "blockers": [
+    "Cold startup navigation (not home): performance 0.56 < 0.9",
+    "Questionnaire to real backend results: performance 0.65 < 0.9",
+    "Return via normal startup navigation: performance 0.88 < 0.9"
+  ],
+  "previewUrl": "http://127.0.0.1:4173/",
+  "recommendation": {
+    "status": 200,
+    "count": 3,
+    "rulesVersion": "rules-v1"
+  }
+}

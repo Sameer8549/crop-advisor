@@ -4,12 +4,12 @@ This checklist describes outstanding acceptance work. `docs/TEST_RESULTS.md` is 
 
 | Requirement | Current gap | Owner |
 | --- | --- | --- |
-| Full mobile matrix | Existing suite covers selected screens/viewports and separate language cases, not the complete Cartesian matrix; text sizes and contrast combinations need coverage | Codex |
-| Real backend UI flows | Backend must remain running throughout browser tests; preview must route API traffic to it | Codex |
-| Soil-card provider extraction | Fixture presence is tested, provider extraction is not yet asserted | Codex |
-| Lighthouse interactive screens | Initial route audit cannot represent home, question, results and settings | Codex |
-| What-if, offline queue, forecast timeline, season memory | Flags and plans are not implementations | Codex |
-| Why-not UI | Backend contract exists; frontend still needs rendering and translations | Codex |
+| Full mobile matrix | Device/language/text/contrast Cartesian selection exists; complete execution and missing runtime state scenarios remain open. Interrupted/filtered runs do not establish full acceptance | Codex |
+| Real backend UI flows | Actual recommendation/save/reload passed; voice, upload, offline replay and all requested locales still need complete acceptance | Codex |
+| Soil-card provider extraction | Actual blank-card assertions ran and exposed provider 404/401. A completed card and reviewed expected values are still required | Codex/provider and user |
+| Lighthouse interactive screens | Stateful flow now measures real screens and backend results. Cold startup remains below target; current JSON and report retain failures | Codex |
+| What-if, offline queue, forecast timeline, season memory | Implementations and unit checks exist. Queue is wired; other UI flags remain off pending browser acceptance | Codex |
+| Why-not UI | Backend and UI exist; UI is flagged off pending browser acceptance and translations | Codex |
 | Realtime voice | Provider/WebSocket deployment capability verification and proxy implementation remain | Codex |
 | Mandi prices | Requires DATA_GOV_IN_API_KEY; keep disabled until configured and verified | User and Codex |
 | Agronomy data | TODO-VERIFY values require sourced approval | Agriculture expert |

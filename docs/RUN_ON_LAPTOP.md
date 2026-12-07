@@ -1,6 +1,27 @@
-# Commands blocked by this environment
+# Local verification commands and external prerequisites
 
-This file is only for commands that could not be executed here. A blocked item is not considered done.
+Dependency installs and audits have now executed here; the older network blocker is obsolete. Commands below remain reproducible instructions, not evidence that they passed. A blocked item is not done.
+
+## Current Firefox graphics blocker
+
+The installed Firefox crashes even on a blank page before app navigation, with
+`RenderCompositorSWGL failed mapping default framebuffer, no dt`. A D3D11 software-rendering preference workaround also failed. Run on a Windows desktop with working graphics:
+
+```powershell
+Set-Location 'C:\Projects\crop-advisor'
+pnpm --dir frontend exec playwright test --project=firefox --workers=1
+```
+
+For the complete unfiltered verification, remove any diagnostic filter first:
+
+```powershell
+Remove-Item Env:PLAYWRIGHT_DIAGNOSTIC_GREP -ErrorAction SilentlyContinue
+powershell -ExecutionPolicy Bypass -File .\scripts\verify_windows.ps1
+```
+
+The complete mobile matrix is still Codex-owned acceptance work. A limited
+regression run cannot certify it. Positive soil extraction separately needs a
+completed card with reviewed expected values; blank NCERT cells are insufficient.
 
 ## Recommended order
 

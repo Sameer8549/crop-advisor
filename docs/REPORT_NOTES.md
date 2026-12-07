@@ -4,7 +4,7 @@
 
 Crop Advisor is an installable React/Vite progressive web app backed by FastAPI. It asks a farmer for soil, season, rainfall, and water-access information, ranks suitable crops with deterministic weighted rules, explains the result, and provides voice, language, weather, soil-card, feedback, and offline capabilities. The project is designed as an HKBK college mini project, but its safety boundary is explicit: unverified agronomy is marked `TODO-VERIFY`, machine learning is only a sanity check, and provider failures fall back to manual or local behavior.
 
-The software is implemented through Phase 7 hardening and deployment preparation. It is not production-certified: human agronomy review, native-language review, farmer trials, Lighthouse measurement, and a successful real-backend Playwright run remain open.
+Phase 8 remains IN PROGRESS. Real-backend recommendation/save/reload and actual Lighthouse measurements have now run, but full mobile coverage, remaining provider/UI flows, performance targets, human agronomy review, native-language review and farmer trials remain open. Current executed counts and failures are in [TEST_RESULTS.md](TEST_RESULTS.md); older numbers below are historical and must not be cited as the current verification result.
 
 ## 2. Original problem and objectives
 

@@ -2,6 +2,12 @@
 
 Status: partially verified; provider execution coverage remains incomplete.
 
+Current evidence is [TEST_RESULTS.md](TEST_RESULTS.md). Historical counts below
+must not be cited as the latest result. Translation and forecast requests now ran;
+focused short-answer Hindi/Tamil/Marathi round-trips passed. The complete live
+run still recorded failures, including actual Vision/Gemini extraction failures.
+Positive extraction still needs a completed card and reviewed expected values.
+
 ## Key safety
 
 The redacted environment check found populated `SARVAM_API_KEY`, `GNANI_API_KEY`, and `GEMINI_API_KEY` in the ignored root `.env`. No key values were printed, logged, or committed. The live command explicitly loaded those values into its process without displaying them.

@@ -5,10 +5,12 @@ afterEach(() => vi.unstubAllGlobals());
 
 function forecast() {
   return {
-    source: "https://open-meteo.com/", timezone: "Asia/Kolkata",
+    source: "https://open-meteo.com/",
+    timezone: "Asia/Kolkata",
     days: Array.from({ length: 7 }, (_, index) => ({
       date: `2026-12-${String(index + 1).padStart(2, "0")}`,
-      precipitation_mm: index, label: index ? "rain-expected" : "dry",
+      precipitation_mm: index,
+      label: index ? "rain-expected" : "dry",
     })),
   };
 }

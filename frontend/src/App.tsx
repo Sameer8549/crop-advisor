@@ -1498,7 +1498,7 @@ function ShareSheet({
   onClose: () => void;
 }) {
   const send = async () => {
-    const message = `${crop.name} is a ${crop.fit.toLowerCase()} for my field. Black soil · Kharif · Medium rain · Rainfed. Checked with Crop Advisor.`;
+    const message = `${crop.name}: ${crop.fit}. ${answers.soil} · ${answers.season} · ${answers.rain} rain · ${answers.water}. Crop Advisor · TODO-VERIFY: confirm crop suitability with a local agriculture expert.`;
     const canvas = document.createElement("canvas");
     canvas.width = 1080;
     canvas.height = 1080;

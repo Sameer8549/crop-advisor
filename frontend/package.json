@@ -8,6 +8,7 @@
     "build": "node scripts/generate-icons.mjs && vite build && node scripts/check-bundle.mjs",
     "preview": "vite preview",
     "format": "oxfmt",
+    "lint": "oxfmt --check src e2e scripts playwright.config.ts",
     "test": "vitest run src",
     "test:e2e": "playwright test"
   },

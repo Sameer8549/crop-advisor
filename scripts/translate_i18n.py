@@ -43,6 +43,7 @@ def translate_text(client: Any, text: str, target: str) -> str:
             source_language_code="en-IN",
             target_language_code=target,
             model="sarvam-translate:v1",
+            request_options={"timeout_in_seconds": 10, "max_retries": 0},
         )
         cache[key] = response.translated_text
         CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)

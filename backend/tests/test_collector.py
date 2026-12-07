@@ -65,3 +65,24 @@ def test_assertion_not_found_is_failure_not_missing_tool(monkeypatch, tmp_path):
         lambda *args, **kwargs: subprocess.CompletedProcess(args, 1, "button not found", ""),
     )
     assert "**FAIL**" in module.run("Playwright", ["pnpm"], tmp_path)
+
+
+def test_filtered_browser_success_is_not_full_acceptance(monkeypatch, tmp_path):
+    module = collector()
+    monkeypatch.setattr(
+        module.subprocess,
+        "run",
+        lambda *args, **kwargs: subprocess.CompletedProcess(args, 0, "2 passed", ""),
+    )
+    result = module.run("Playwright chromium (filtered diagnostic)", ["pnpm"], tmp_path)
+    assert "**PARTIAL**" in result
+
+
+def test_saved_api_url_cannot_bypass_collector_proxy():
+    module = collector()
+    original = {"VITE_API_URL": "http://localhost:8000", "SARVAM_API_KEY": "test-only"}
+    result = module.verification_environment(original, "http://127.0.0.1:54321")
+    assert result["VITE_API_URL"] == ""
+    assert result["LIVE_API_BASE_URL"] == "http://127.0.0.1:54321"
+    assert result["SARVAM_API_KEY"] == "test-only"
+    assert original["VITE_API_URL"] == "http://localhost:8000"

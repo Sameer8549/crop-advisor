@@ -4334,6 +4334,58 @@ button {
   }
 }
 
+@media (max-height: 500px) and (min-width: 620px) {
+  .question-screen {
+    display: grid;
+    grid-template-columns: 40% minmax(0, 1fr);
+  }
+
+  .question-field,
+  .answer-sheet {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .question-primary {
+    left: 40%;
+  }
+
+  .results-screen {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .poster-stage {
+    height: auto;
+    min-height: 0;
+  }
+
+  .poster-info {
+    position: relative;
+    inset: auto;
+    margin-top: 18px;
+  }
+
+  .result-crop-art {
+    right: 0;
+    height: 160px;
+  }
+
+  .result-navigation {
+    position: relative;
+    inset: auto;
+    margin: 12px 18px 18px;
+  }
+
+  .why-sheet,
+  .why-sheet.is-open {
+    position: relative;
+    height: auto;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

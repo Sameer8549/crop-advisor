@@ -97,10 +97,16 @@ def test_sarvam_bulbul_real_audio_and_cache(tmp_path, monkeypatch) -> None:
 def test_sarvam_saaras_roundtrip_and_matcher(language: str) -> None:
     _require_key("SARVAM_API_KEY")
     _budget("sarvam")
-    audio = _sarvam_speak(
-        f"Black soil live {language} {time.time_ns()}", language, "shubh_enhi_ads"
-    )
-    assert audio and _wav_seconds(audio) > 0
+    # Use a farmer answer, not a language ID and a spoken nanosecond timestamp.
+    # Those artificial suffixes caused unstable recognition and could exceed 15s.
+    phrase = {
+        "kn-IN": "ಕಪ್ಪು ಮಣ್ಣು",
+        "hi-IN": "काली मिट्टी",
+        "ta-IN": "கருப்பு மண்",
+        "te-IN": "నల్ల మట్టి",
+    }.get(language, "Black soil")
+    audio = _sarvam_speak(phrase, language, "shubh_enhi_ads")
+    assert audio and 0 < _wav_seconds(audio) <= 15
     _budget("sarvam")
     transcript = _sarvam_transcribe(audio, language, "sarvam-live.wav", "audio/wav")
     assert transcript.strip()
@@ -177,6 +183,7 @@ def test_sarvam_translate_real_strings_and_placeholders() -> None:
                 source_language_code="en-IN",
                 target_language_code=target,
                 model="sarvam-translate:v1",
+                request_options={"timeout_in_seconds": 10, "max_retries": 0},
             )
             translated = result.translated_text or ""
             assert translated and all(placeholder in translated for placeholder in placeholders)

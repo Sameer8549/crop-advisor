@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import get_settings
-from app.routers import crops, health, phase5, voice
+from app.routers import crops, fields, forecast, health, phase5, voice
 
 settings = get_settings()
 app = FastAPI(title="Crop Advisor API", version="0.1.0")
@@ -85,3 +85,5 @@ app.include_router(health.router)
 app.include_router(crops.router)
 app.include_router(voice.router)
 app.include_router(phase5.router)
+app.include_router(fields.router)
+app.include_router(forecast.router)

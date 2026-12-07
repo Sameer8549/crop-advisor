@@ -25,6 +25,9 @@
 
 ## Verification status
 
+- IN PROGRESS — Interrupted changes integrated: offline queue types and reconnect race fixed, anonymous field metadata sync and forecast route registered, queue clearing wired to Clear my data. Frontend TypeScript/unit/build checks and deterministic Python 3.11 tests ran successfully; authoritative regenerated results are being collected in `docs/TEST_RESULTS.md`.
+- IN PROGRESS — Actual real-backend Chromium recommendation/save/reload flow ran successfully. Full mobile matrix, remaining provider/UI flows, Lighthouse thresholds and flagged-feature browser acceptance remain open. Public NCERT image is blank; positive nutrient extraction still requires a completed card with reviewed expected values.
+
 - IN PROGRESS — Real API integration fixes: preview now proxies to the collector-owned backend; speech requests now match the backend form contract and reject fallback JSON as audio. Request-size limits allow the documented voice/soil uploads. Trusted proxy count is explicit and covered by client-IP regression tests. Full collector evidence is pending integration of the parallel feature, matrix, and provider work.
 
 - IN PROGRESS — Collector now separates deterministic/live tests, preserves failures when skips occur, redacts credentials, and gives provider/browser suites longer execution limits. Collector regression tests passed. Lighthouse dependency installed. Full collector was interrupted during live-provider execution; no final report was regenerated and no new provider/Lighthouse/mobile completion is claimed. Remaining requirements are tracked in `docs/PHASE8_GATE.md`.

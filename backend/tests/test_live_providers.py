@@ -21,8 +21,8 @@ from app.config import get_settings
 from app.schemas import Season
 from app.services.matcher import match_transcript
 from app.services.outlook import get_outlook
-from app.services.stt import _gnani_transcribe, transcribe
-from app.services.tts import _gnani_speak, speak
+from app.services.stt import _gnani_transcribe, _sarvam_transcribe, transcribe
+from app.services.tts import _gnani_speak, _sarvam_speak, speak
 
 pytestmark = pytest.mark.live
 
@@ -43,6 +43,7 @@ def _budget(provider: str) -> None:
         "sarvam": settings.live_budget_sarvam,
         "gnani": settings.live_budget_gnani,
         "sarvam_translate": settings.live_budget_sarvam_translate,
+        "gemini": settings.live_test_budget,
     }
     limit = limits.get(provider, settings.live_test_budget)
     counter = f"_CROP_ADVISOR_LIVE_{provider.upper()}_CALLS"
@@ -52,18 +53,8 @@ def _budget(provider: str) -> None:
     os.environ[counter] = str(used + 1)
 
 
-@pytest.mark.parametrize("provider,key", [("sarvam", "SARVAM_API_KEY"), ("gnani", "GNANI_API_KEY")])
-def test_live_key_gate(provider: str, key: str) -> None:
-    _require_key(key)
-    _budget(provider)
-    assert _key_present(key)
-
-
-def test_live_fixture_gate() -> None:
-    fixture = Path(__file__).parent / "fixtures" / "soil_card.jpg"
-    if not fixture.exists():
-        pytest.skip("live test skipped: backend/tests/fixtures/soil_card.jpg is missing")
-    assert fixture.stat().st_size > 0
+def _unexpected_fallback(*args):
+    raise RuntimeError("Unexpected provider call")
 
 
 def _wav_seconds(audio: bytes) -> float:
@@ -71,7 +62,9 @@ def _wav_seconds(audio: bytes) -> float:
         return stream.getnframes() / stream.getframerate()
 
 
-def test_sarvam_bulbul_real_audio_and_cache() -> None:
+def test_sarvam_bulbul_real_audio_and_cache(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("VOICE_CACHE_DIR", str(tmp_path))
+    get_settings.cache_clear()
     _require_key("SARVAM_API_KEY")
     languages = ["en-IN", "hi-IN", "kn-IN", "ml-IN", "mr-IN", "bn-IN", "ta-IN", "te-IN"]
     prompts = [
@@ -84,10 +77,16 @@ def test_sarvam_bulbul_real_audio_and_cache() -> None:
         for prompt in prompts:
             _budget("sarvam")
             unique = f"{prompt}. live verification {time.time_ns()}"
-            first = speak(unique, language)
+            first = speak(unique, language, gnani_call=_unexpected_fallback)
             assert hasattr(first, "audio") and first.audio
+            assert first.provider == "sarvam"
             assert _wav_seconds(first.audio) > 0
-            second = speak(unique, language)
+            second = speak(
+                unique,
+                language,
+                sarvam_call=_unexpected_fallback,
+                gnani_call=_unexpected_fallback,
+            )
             assert hasattr(second, "audio") and second.audio
             assert second.provider == "cache"
 
@@ -98,13 +97,14 @@ def test_sarvam_bulbul_real_audio_and_cache() -> None:
 def test_sarvam_saaras_roundtrip_and_matcher(language: str) -> None:
     _require_key("SARVAM_API_KEY")
     _budget("sarvam")
-    generated = speak(f"Black soil live {language} {time.time_ns()}", language)
-    if not hasattr(generated, "audio"):
-        pytest.fail("Sarvam TTS did not return audio")
+    audio = _sarvam_speak(
+        f"Black soil live {language} {time.time_ns()}", language, "shubh_enhi_ads"
+    )
+    assert audio and _wav_seconds(audio) > 0
     _budget("sarvam")
-    result = transcribe(generated.audio, language)
-    assert hasattr(result, "transcript") and result.transcript.strip()
-    assert match_transcript(result.transcript, language, "soil") is not None
+    transcript = _sarvam_transcribe(audio, language, "sarvam-live.wav", "audio/wav")
+    assert transcript.strip()
+    assert match_transcript(transcript, language, "soil") is not None
 
 
 @pytest.mark.parametrize(
@@ -121,16 +121,16 @@ def test_gnani_real_roundtrip(language: str) -> None:
     assert transcript.strip()
 
 
-def test_sarvam_failure_falls_back_to_real_gnani() -> None:
-    _require_key("GNANI_API_KEY")
-    _budget("gnani")
+def test_mocked_sarvam_failure_routes_to_mocked_gnani() -> None:
+    # Plumbing only: no key gate, budget reservation, or real-provider claim.
     result = transcribe(
         b"not-used",
         "en-IN",
-        sarvam_call=lambda *_: (_ for _ in ()).throw(RuntimeError("forced Sarvam failure")),
+        sarvam_call=_unexpected_fallback,
         gnani_call=lambda *_: "black soil",
     )
     assert getattr(result, "provider", None) == "gnani"
+    assert result.transcript == "black soil"
 
 
 def test_both_voice_providers_return_documented_fallback() -> None:

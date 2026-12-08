@@ -56,3 +56,4 @@ Executed check counts belong in `docs/TEST_RESULTS.md`. Implementation alone doe
 4. Run isolated Lighthouse and security checks after final relevant changes.
 5. Regenerate reports from evidence; commit and push each logical step.
 6. Phase 8 remains IN PROGRESS. Never deploy without a new explicit instruction.
+- Weather recovery: Chromium passed the GPS → 503 → manual retry → seven forecast days flow with mocked weather responses. Production build passed. The two targeted Tamil/Telugu small-phone checks passed; full matrix remains open.

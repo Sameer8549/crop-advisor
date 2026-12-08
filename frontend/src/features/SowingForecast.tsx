@@ -58,6 +58,8 @@ export function SowingForecast({
   enabled?: boolean;
 }) {
   const [result, setResult] = useState<{ lat: number; lon: number; data: Forecast } | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [status, setStatus] = useState<"loading" | "failed">("loading");
   const [online, setOnline] = useState(
     () => typeof navigator === "undefined" || navigator.onLine !== false,
   );
@@ -72,18 +74,46 @@ export function SowingForecast({
   }, []);
   useEffect(() => {
     setResult(null);
+    setStatus("loading");
     if (!enabled || !online || lat === undefined || lon === undefined) return;
     const controller = new AbortController();
+    let active = true;
     const timer = setTimeout(() => controller.abort(), 6000);
     void loadForecast(lat, lon, controller.signal).then((data) => {
-      if (!controller.signal.aborted && data) setResult({ lat, lon, data });
+      clearTimeout(timer);
+      if (!active) return;
+      if (data) setResult({ lat, lon, data });
+      else setStatus("failed");
     });
     return () => {
       clearTimeout(timer);
+      active = false;
       controller.abort();
     };
-  }, [lat, lon, enabled, online]);
-  if (!enabled || !online || !result || result.lat !== lat || result.lon !== lon) return null;
+  }, [lat, lon, enabled, online, attempt]);
+  if (!enabled || lat === undefined || lon === undefined) return null;
+  if (!online || !result || result.lat !== lat || result.lon !== lon)
+    return (
+      <section className="py-4" lang="en" aria-label="Seven-day precipitation forecast">
+        <h3>7-day precipitation forecast</h3>
+        <p role="status">
+          {!online
+            ? "Offline. The forecast will refresh when you reconnect."
+            : status === "failed"
+              ? "Weather data is unavailable for this location."
+              : "Getting the forecast for your location..."}
+        </p>
+        {online && status === "failed" && (
+          <button
+            type="button"
+            className="min-h-12 underline"
+            onClick={() => setAttempt((n) => n + 1)}
+          >
+            Retry forecast
+          </button>
+        )}
+      </section>
+    );
   return (
     <section className="py-4" lang="en" aria-label="Seven-day precipitation forecast">
       <h3>7-day precipitation forecast</h3>

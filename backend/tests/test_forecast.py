@@ -1,5 +1,6 @@
 import os
 from copy import deepcopy
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -113,7 +114,20 @@ def test_router_flag_and_coordinates(monkeypatch):
 
 
 @pytest.mark.live
-def test_live_forecast_opt_in():
+@pytest.mark.parametrize(
+    "lat,lon",
+    [
+        pytest.param(12.97, 77.59, id="bengaluru"),
+        pytest.param(12.30, 76.64, id="mysuru"),
+        pytest.param(15.85, 74.50, id="belagavi"),
+        pytest.param(17.33, 76.83, id="kalaburagi"),
+        pytest.param(12.91, 74.86, id="mangaluru"),
+        pytest.param(13.93, 75.57, id="shivamogga"),
+        pytest.param(13.00, 76.10, id="hassan"),
+        pytest.param(16.21, 77.34, id="raichur"),
+    ],
+)
+def test_live_forecast_opt_in(lat, lon, monkeypatch):
     if os.environ.get("RUN_LIVE_FORECAST") != "1":
         pytest.skip("Set RUN_LIVE_FORECAST=1 to opt in")
     if os.environ.get("OPEN_METEO_DOCS_VERIFIED") != "2026-12-07":
@@ -125,6 +139,12 @@ def test_live_forecast_opt_in():
     if used >= get_settings().live_budget_open_meteo:
         pytest.skip("Open-Meteo live budget exhausted")
     os.environ[counter] = str(used + 1)
-    result = forecast.get_forecast(12.97, 77.59)
+    india = timezone(timedelta(hours=5, minutes=30))
+    start_date = datetime.now(india).date()
+    result = forecast.get_forecast(lat, lon)
     assert result is not None
     assert len(result["days"]) == 7
+    first = result["days"][0]["date"]
+    assert first in {start_date.isoformat(), datetime.now(india).date().isoformat()}
+    monkeypatch.setattr(forecast.httpx, "get", Mock(side_effect=AssertionError("Cache miss")))
+    assert forecast.get_forecast(lat, lon) == result

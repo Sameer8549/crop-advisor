@@ -4416,6 +4416,83 @@ button {
   object-fit: contain;
 }
 
+.results-screen {
+  height: auto;
+  min-height: 100dvh;
+  overflow: clip;
+}
+
+.poster-stage {
+  height: auto;
+  padding-block-end: 12px;
+}
+
+.poster-info {
+  position: relative;
+  inset: auto;
+  margin-block-start: 24px;
+  background: var(--mist);
+  color: var(--ink);
+  border: var(--border);
+  border-radius: var(--radius-tile);
+  padding: 14px;
+}
+
+.crop-title h1 {
+  font-size: clamp(36px, 12vw, 66px);
+  overflow-wrap: anywhere;
+  line-height: 1.1;
+}
+
+.crop-title {
+  width: fit-content;
+  padding: 8px 12px;
+  background: var(--mist);
+  color: var(--ink);
+  border-radius: var(--radius-chip);
+}
+
+.poster-stage > .result-crop-art {
+  top: 0;
+  right: 0;
+  height: 120px;
+  width: 32%;
+  pointer-events: none;
+}
+
+.result-navigation {
+  position: relative;
+  inset: auto;
+  gap: 8px;
+  margin: 12px 18px 18px;
+  flex-wrap: wrap;
+}
+
+.why-sheet,
+.why-sheet.is-open {
+  position: relative;
+  height: auto;
+  transform: none;
+}
+
+.answer-sheet {
+  height: auto;
+  padding-bottom: 12px;
+}
+
+.question-screen {
+  height: auto;
+  overflow: visible;
+}
+
+.question-primary,
+.review-primary,
+.soil-review-action {
+  position: relative;
+  inset: auto;
+  align-self: end;
+}
+
 .field-pattern {
   animation: field-breeze 9s ease-in-out infinite alternate;
 }

@@ -327,45 +327,23 @@ function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
 function BrandMark({ size = 48 }: { size?: number }) {
   return (
     <svg
-      aria-label="Crop Advisor field and seedling mark"
-      className="brand-mark-svg"
-      height={size}
+      aria-label="Crop Advisor"
       role="img"
-      viewBox="0 0 64 64"
+      className="brand-mark-svg"
       width={size}
+      height={size}
+      viewBox="0 0 64 64"
     >
-      <rect
-        fill="var(--lime)"
-        height="58"
-        rx="18"
-        stroke="var(--ink)"
-        strokeWidth="4"
-        width="58"
-        x="3"
-        y="3"
-      />
+      <rect x="2" y="2" width="60" height="60" rx="16" fill="#143d2a" />
+      <circle cx="44" cy="20" r="6" fill="#ffcd69" />
       <path
-        d="M13 45c9-3 29-3 38 0M16 51c8-2 24-2 32 0"
+        d="M12 39c13-9 26-8 40-1M12 49c13-9 26-8 40-1M23 54c10-5 20-5 29-2"
         fill="none"
-        stroke="var(--ink)"
+        stroke="#e0f194"
+        strokeWidth="3"
         strokeLinecap="round"
-        strokeWidth="4"
       />
-      <path d="M32 44V25" fill="none" stroke="var(--ink)" strokeLinecap="round" strokeWidth="5" />
-      <path
-        d="M30 29C21 30 16 25 16 17c9-1 15 3 14 12Z"
-        fill="var(--marigold)"
-        stroke="var(--ink)"
-        strokeLinejoin="round"
-        strokeWidth="4"
-      />
-      <path
-        d="M34 25c1-9 7-13 15-11 0 9-6 14-15 11Z"
-        fill="var(--mist)"
-        stroke="var(--ink)"
-        strokeLinejoin="round"
-        strokeWidth="4"
-      />
+      <path d="M17 19c11 0 18 5 18 13-11 0-18-5-18-13Z" fill="#e0f194" />
     </svg>
   );
 }
@@ -1083,14 +1061,16 @@ function ScanFlow({
   );
 }
 
+type SoilValues = { n: number; p: number; k: number; ph: number };
+
 function SoilCardReview({
   onBack,
   onDone,
   initialValues,
 }: {
   onBack: () => void;
-  onDone: () => void;
-  initialValues?: { n?: number; p?: number; k?: number; ph?: number };
+  onDone: (values?: SoilValues) => void;
+  initialValues?: Partial<SoilValues>;
 }) {
   const [values, setValues] = useState({
     pH: String(initialValues?.ph ?? ""),
@@ -1098,6 +1078,23 @@ function SoilCardReview({
     P: String(initialValues?.p ?? ""),
     K: String(initialValues?.k ?? ""),
   });
+  const [error, setError] = useState("");
+  const confirm = () => {
+    const readings = Object.values(values);
+    if (readings.every((value) => !value.trim())) return onDone();
+    const [ph, n, p, k] = readings.map(Number);
+    if (
+      readings.some((value) => !value.trim()) ||
+      [ph, n, p, k].some((value) => !Number.isFinite(value) || value < 0) ||
+      ph > 14
+    ) {
+      setError(
+        "Enter all four readings. Nutrients must be nonnegative and pH must be between 0 and 14.",
+      );
+      return;
+    }
+    onDone({ n, p, k, ph });
+  };
   return (
     <section className="soil-review-screen screen">
       <header className="scan-topbar">
@@ -1111,8 +1108,10 @@ function SoilCardReview({
         <span className="review-icon">
           <Icon name="check" />
         </span>
-        <h1>We found these values</h1>
-        <p>Tap any number to correct it before continuing.</p>
+        <h1>Review your soil readings</h1>
+        <p>
+          Check each reading against your card, or leave them blank to continue without a soil test.
+        </p>
       </div>
       <div className="nutrient-grid">
         {(Object.keys(values) as Array<keyof typeof values>).map((item) => (
@@ -1129,7 +1128,8 @@ function SoilCardReview({
         ))}
       </div>
       <div className="soil-review-action">
-        <PrimaryButton onClick={onDone}>Looks right</PrimaryButton>
+        {error && <p role="alert">{error}</p>}
+        <PrimaryButton onClick={confirm}>Looks right</PrimaryButton>
       </div>
     </section>
   );
@@ -2310,159 +2310,49 @@ function SystemStates({
   onOpenLocation,
   onOpenQuestions,
   onOpenSoilReview,
-  onNotify,
 }: {
   onBack: () => void;
   onOpenFields: () => void;
   onOpenLocation: () => void;
   onOpenQuestions: () => void;
   onOpenSoilReview: () => void;
-  onNotify: (message: string, kind?: "tick" | "cross") => void;
 }) {
-  const [pendingAction, setPendingAction] = useState("");
   const [installOpen, setInstallOpen] = useState(false);
-  const states: Array<{
-    icon: IconName;
-    title: string;
-    copy: string;
-    action: string;
-    tone: string;
-  }> = [
-    {
-      icon: "wifi",
-      title: "You’re offline",
-      copy: "Saved fields and crop results still open.",
-      action: "Open saved results",
-      tone: "soil-sandy",
-    },
-    {
-      icon: "clock",
-      title: "The network is slow",
-      copy: "Your answers are safe. Rainfall may take a little longer.",
-      action: "Try again",
-      tone: "marigold",
-    },
-    {
-      icon: "location",
-      title: "Location is off",
-      copy: "Choose your state, district and village instead.",
-      action: "Enter location manually",
-      tone: "cyan",
-    },
-    {
-      icon: "mic",
-      title: "Microphone is blocked",
-      copy: "You can still answer every question by tapping.",
-      action: "Choose by tapping",
-      tone: "bougainvillea",
-    },
-    {
-      icon: "camera",
-      title: "Camera is blocked",
-      copy: "Enter Soil Health Card numbers yourself.",
-      action: "Enter values manually",
-      tone: "indigo",
-    },
-    {
-      icon: "alert",
-      title: "Something went wrong",
-      copy: "Your answers are safe. Try the last step once more.",
-      action: "Try again",
-      tone: "chilli",
-    },
-    {
-      icon: "update",
-      title: "An update is ready",
-      copy: "Get the newest crop rules when you have a connection.",
-      action: "Update now",
-      tone: "lime",
-    },
-    {
-      icon: "download",
-      title: "Keep Crop Advisor on your phone",
-      copy: "Open it like any other app, even with a weak signal.",
-      action: "Install app",
-      tone: "paddy",
-    },
+  const [online, setOnline] = useState(navigator.onLine);
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
+  const actions = [
+    { label: "Open saved fields", run: onOpenFields },
+    { label: "Set field location", run: onOpenLocation },
+    { label: "Answer by tapping", run: onOpenQuestions },
+    { label: "Enter soil readings manually", run: onOpenSoilReview },
+    { label: "Install app", run: () => setInstallOpen(true) },
   ];
-
-  const actOnState = (title: string) => {
-    if (title === "You’re offline") return onOpenFields();
-    if (title === "Location is off") return onOpenLocation();
-    if (title === "Microphone is blocked") return onOpenQuestions();
-    if (title === "Camera is blocked") return onOpenSoilReview();
-    if (title === "Keep Crop Advisor on your phone") {
-      setInstallOpen(true);
-      return;
-    }
-    setPendingAction(title);
-    window.setTimeout(() => {
-      setPendingAction("");
-      onNotify(title === "An update is ready" ? "Updated" : "Connected");
-    }, 900);
-  };
 
   return (
     <section className="states-screen screen">
       <InnerHeader onBack={onBack} title="System messages" />
       <div className="states-intro">
-        <h1>Clear help when something changes</h1>
-        <p>Every message says what happened, what is still safe and what to do next.</p>
-      </div>
-      <div className="loading-state-grid">
-        <article>
-          <div className="loading-field compact-loading">
-            <span>
-              <i />
-              <i />
-              <i />
-            </span>
-            <span>
-              <i />
-              <i />
-              <i />
-            </span>
-          </div>
-          <div>
-            <h2>Checking rainfall…</h2>
-            <p>Comparing the latest forecast with your saved location.</p>
-          </div>
-        </article>
-        <article>
-          <div className="loading-seed">
-            <Icon name="sprout" />
-          </div>
-          <div>
-            <h2>Saving on this phone…</h2>
-            <p>Keep this screen open for a moment.</p>
-          </div>
-        </article>
+        <h1>Connection and permissions</h1>
+        <p role="status">
+          {online
+            ? "This device is online."
+            : "This device is offline. Saved fields and local recommendations are available."}
+        </p>
       </div>
       <div className="state-card-list">
-        {states.map((state) => (
-          <article className={`system-state-card ${state.tone}`} key={state.title}>
-            <span>
-              <Icon name={state.icon} size={28} />
-            </span>
-            <div>
-              <h2>{state.title}</h2>
-              <p>{state.copy}</p>
-            </div>
-            <button
-              disabled={pendingAction === state.title}
-              onClick={() => actOnState(state.title)}
-              type="button"
-            >
-              {pendingAction === state.title ? "Working…" : state.action}{" "}
-              <Icon name="arrow" size={19} />
-            </button>
-          </article>
+        {actions.map(({ label, run }) => (
+          <button type="button" className="manual-button" key={label} onClick={run}>
+            {label}
+          </button>
         ))}
-      </div>
-      <div className="toast-specimens">
-        <h2>Sticker confirmations</h2>
-        <StickerToast kind="tick" message="Saved" />
-        <StickerToast kind="cross" message="Not saved" />
       </div>
       {installOpen && (
         <div className="sheet-backdrop">
@@ -2602,7 +2492,6 @@ function Home({
           </button>
         </div>
       </div>
-      <VoiceButton label={t.voicePrompt} listening={false} onClick={onQuestions} />
     </section>
   );
 }
@@ -2645,9 +2534,8 @@ export default function App() {
   const [improve, setImprove] = useState<RecommendationResponse["improve"]>([]);
   const [noStrongMatch, setNoStrongMatch] = useState(false);
   const [recommendationError, setRecommendationError] = useState("");
-  const [soilCard, setSoilCard] = useState<
-    { n: number; p: number; k: number; ph: number } | undefined
-  >();
+  const [soilCard, setSoilCard] = useState<SoilValues>();
+  const [soilDraft, setSoilDraft] = useState<Partial<SoilValues>>();
 
   useEffect(() => {
     const timer = window.setTimeout(() => setScreen("language"), 1250);
@@ -2883,29 +2771,26 @@ export default function App() {
         <ScanFlow
           onBack={() => setScreen("home")}
           onCaptured={() => setScreen("soil-review")}
-          onManual={() => setScreen("soil-review")}
+          onManual={() => {
+            setSoilDraft(soilCard);
+            setScreen("soil-review");
+          }}
           onImage={async (image) => {
-            const parsed = await parseSoilCard(image).catch(() => ({
-              n: undefined,
-              p: undefined,
-              k: undefined,
-              ph: undefined,
-            }));
-            if (
-              parsed.n !== undefined &&
-              parsed.p !== undefined &&
-              parsed.k !== undefined &&
-              parsed.ph !== undefined
-            )
-              setSoilCard({ n: parsed.n, p: parsed.p, k: parsed.k, ph: parsed.ph });
+            const parsed = await parseSoilCard(image).catch(() => undefined);
+            setSoilDraft(parsed?.fallback ? undefined : parsed);
+            if (!parsed || parsed.fallback)
+              showToast("Could not read the card. Enter the readings manually.", "cross");
           }}
         />
       )}
       {screen === "soil-review" && (
         <SoilCardReview
-          initialValues={soilCard}
+          initialValues={soilDraft}
           onBack={() => setScreen("scan")}
-          onDone={() => setScreen("home")}
+          onDone={(values) => {
+            setSoilCard(values);
+            setScreen("home");
+          }}
         />
       )}
       {screen === "fields" && (
@@ -3001,7 +2886,6 @@ export default function App() {
       {screen === "system-states" && (
         <SystemStates
           onBack={() => setScreen("settings")}
-          onNotify={showToast}
           onOpenFields={() => setScreen("fields")}
           onOpenLocation={() => setScreen("location")}
           onOpenQuestions={() => {

@@ -601,6 +601,15 @@ const questionCopy = new Proxy(i18n, {
   },
 }) as unknown as Record<string, (typeof enI18n)["questions"]>;
 
+function fieldForm(locale: Locale) {
+  return (i18n[locale as keyof typeof i18n] ?? enI18n).fieldForm;
+}
+
+function optionText(locale: Locale, value: string) {
+  const options = fieldForm(locale).options;
+  return options[value as keyof typeof options] ?? value;
+}
+
 const questionOptions = [
   [
     { label: "Black / Regur", detail: "ಕಪ್ಪು ಮಣ್ಣು", value: "Black / Regur", tone: "soil-black" },
@@ -634,11 +643,13 @@ const questionOptions = [
   ],
 ];
 
-function ProgressFurrow({ step }: { step: number }) {
+function ProgressFurrow({ step, locale }: { step: number; locale: Locale }) {
   return (
     <div className="question-progress">
       <div className="progress-label">
-        <strong>Question {step + 1} of 4</strong>
+        <strong>
+          {fieldForm(locale).question} {step + 1} / 4
+        </strong>
         <span>{Math.round(((step + 1) / 4) * 100)}%</span>
       </div>
       <div className="progress-furrow">
@@ -758,6 +769,8 @@ function SoilTestSheet({ onClose }: { onClose: () => void }) {
 }
 
 function QuestionFlow({
+  rainFromOutlook,
+  onRainChoice,
   locale,
   answers,
   setAnswers,
@@ -768,6 +781,8 @@ function QuestionFlow({
 }: {
   locale: Locale;
   answers: Answers;
+  rainFromOutlook: boolean;
+  onRainChoice: () => void;
   setAnswers: (answers: Answers) => void;
   startStep: number;
   onBack: () => void;
@@ -786,6 +801,7 @@ function QuestionFlow({
   const selected = answers[key];
 
   const choose = (value: string) => {
+    if (key === "rain") onRainChoice();
     setAnswers({ ...answers, [key]: value });
     setMorphKey((current) => current + 1);
   };
@@ -912,16 +928,8 @@ function QuestionFlow({
           </div>
         </header>
         <div className="question-field-label">
-          <span>
-            {step === 0
-              ? "Your soil"
-              : step === 1
-                ? "Your season"
-                : step === 2
-                  ? "Your rain"
-                  : "Your water"}
-          </span>
-          <strong>{selected || "Choose below"}</strong>
+          <span>{fieldForm(locale).fields[step]}</span>
+          <strong>{selected ? optionText(locale, selected) : fieldForm(locale).choose}</strong>
         </div>
         <FieldArt answer={selected || "none"} step={step} />
         {transcript && <div className="transcript-pill">“{transcript}”</div>}
@@ -929,13 +937,10 @@ function QuestionFlow({
       </div>
 
       <div className="answer-sheet">
-        <ProgressFurrow step={step} />
+        <ProgressFurrow step={step} locale={locale} />
         <h1>{q.questions[step]}</h1>
-        {step === 2 && <p className="forecast-note">{q.forecast}</p>}
-        {step === 2 && !navigator.onLine && (
-          <p className="offline-question-note">
-            <Icon name="cloud" size={17} /> Offline · showing your last saved forecast
-          </p>
+        {step === 2 && rainFromOutlook && (
+          <p className="forecast-note">{fieldForm(locale).historical}</p>
         )}
         {voiceState === "denied" && (
           <div className="mic-denied">
@@ -960,8 +965,14 @@ function QuestionFlow({
                 )}
               </span>
               <span>
-                <strong>{option.label}</strong>
-                <small>{option.detail}</small>
+                <strong>{optionText(locale, option.value)}</strong>
+                {locale === "en-IN" ? (
+                  <small>{option.detail}</small>
+                ) : step === 2 ? (
+                  <small>
+                    {["< 400 mm", "400–800 mm", "> 800 mm"][questionOptions[step].indexOf(option)]}
+                  </small>
+                ) : null}
               </span>
               {selected === option.value && (
                 <b>
@@ -1173,11 +1184,13 @@ function SoilCardReview({
 }
 
 function AnswerReview({
+  locale,
   answers,
   onBack,
   onEdit,
   onSubmit,
 }: {
+  locale: Locale;
   answers: Answers;
   onBack: () => void;
   onEdit: (step: number) => void;
@@ -1192,14 +1205,14 @@ function AnswerReview({
   return (
     <section className="answer-review-screen screen">
       <header className="review-header">
-        <button aria-label="Back" onClick={onBack} type="button">
+        <button aria-label={questionCopy[locale].back} onClick={onBack} type="button">
           <Icon name="back" />
         </button>
-        <span>Ready to match</span>
+        <span>{fieldForm(locale).ready}</span>
       </header>
       <div className="review-copy">
-        <h1>Check your field</h1>
-        <p>Tap any answer to change it.</p>
+        <h1>{fieldForm(locale).title}</h1>
+        <p>{fieldForm(locale).edit}</p>
       </div>
       <div className="answer-stack">
         {rows.map(([label, value, tone, icon], index) => (
@@ -1208,15 +1221,15 @@ function AnswerReview({
               <Icon name={icon as IconName} size={27} />
             </span>
             <span>
-              <small>{label}</small>
-              <strong>{value}</strong>
+              <small>{fieldForm(locale).fields[index]}</small>
+              <strong>{optionText(locale, value)}</strong>
             </span>
             <Icon name="edit" size={21} />
           </button>
         ))}
       </div>
       <div className="review-primary">
-        <PrimaryButton onClick={onSubmit}>Show my crops</PrimaryButton>
+        <PrimaryButton onClick={onSubmit}>{fieldForm(locale).submit}</PrimaryButton>
       </div>
     </section>
   );
@@ -1964,7 +1977,7 @@ function MyFields({
         <div className="fields-content">
           <div className="fields-heading">
             <h1>Saved on this phone</h1>
-            <p>These records never leave your device.</p>
+            <p>Your saved fields remain available offline.</p>
           </div>
           <div className="field-card-list">
             {fields.map((field) => (
@@ -2494,12 +2507,12 @@ function Home({
           </span>
           <div>
             <small>{t.rainOutlook}</small>
-            <strong>{rainBand || "Rainfall outlook unavailable"}</strong>
-            <span>
+            <strong>
               {rainBand
-                ? "Open-Meteo historical seasonal estimate"
-                : "Choose rainfall in the questionnaire"}
-            </span>
+                ? optionText(locale, rainBand[0].toUpperCase() + rainBand.slice(1))
+                : fieldForm(locale).unavailable}
+            </strong>
+            <span>{rainBand ? fieldForm(locale).historical : fieldForm(locale).manualRain}</span>
           </div>
         </div>
       </div>
@@ -2566,14 +2579,22 @@ export default function App() {
   const [toast, setToast] = useState<{ message: string; kind: "tick" | "cross" } | null>(null);
   const [busy, setBusy] = useState("");
   const [coordinates, setCoordinates] = useState<{ lat: number; lon: number } | null>(null);
+  const manualRain = useRef(false);
   const [rainBand, setRainBand] = useState<string | null>(null);
   useEffect(() => {
     setRainBand(null);
+    if (!manualRain.current) setAnswers((previous) => ({ ...previous, rain: "" }));
     if (!coordinates || !answers.season) return;
     let current = true;
     void outlook(coordinates.lat, coordinates.lon, apiEnum(answers.season))
       .then((value) => {
-        if (current && value) setRainBand(value.band);
+        if (!current || !value || !["low", "medium", "high"].includes(value.band)) return;
+        setRainBand(value.band);
+        if (!manualRain.current)
+          setAnswers((previous) => ({
+            ...previous,
+            rain: value.band[0].toUpperCase() + value.band.slice(1),
+          }));
       })
       .catch(() => undefined);
     return () => {
@@ -2729,6 +2750,7 @@ export default function App() {
 
   return (
     <main
+      lang={locale}
       className={`app-shell script-indic text-size-${textSize} ${highContrast ? "high-contrast" : ""} ${dataSaver ? "data-saver" : ""} ${voiceOn ? "" : "voice-off"}`}
     >
       {screen === "splash" && <Splash />}
@@ -2768,6 +2790,10 @@ export default function App() {
       )}
       {screen === "questions" && (
         <QuestionFlow
+          rainFromOutlook={Boolean(rainBand) && !manualRain.current}
+          onRainChoice={() => {
+            manualRain.current = true;
+          }}
           answers={answers}
           locale={locale}
           onBack={() => setScreen("home")}
@@ -2775,9 +2801,16 @@ export default function App() {
           onSpeak={(text, language, done) => {
             void speak(text, language)
               .then((blob) => {
-                const audio = new Audio(URL.createObjectURL(blob));
-                audio.onended = done;
-                void audio.play();
+                const url = URL.createObjectURL(blob);
+                const audio = new Audio(url);
+                audio.onended = () => {
+                  URL.revokeObjectURL(url);
+                  done();
+                };
+                return audio.play().catch((error) => {
+                  URL.revokeObjectURL(url);
+                  throw error;
+                });
               })
               .catch(() => speakText(text, language, done));
           }}
@@ -2787,6 +2820,7 @@ export default function App() {
       )}
       {screen === "review" && (
         <AnswerReview
+          locale={locale}
           answers={answers}
           onBack={() => {
             setQuestionStart(3);

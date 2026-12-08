@@ -47,5 +47,36 @@
     "transcript": ["Black soil", "Kharif", "Medium rain", "Rainfed only"],
     "forecast": "From your forecast. Change if you disagree."
   },
-  "notice": "Machine translated, please double check with an expert"
+  "notice": "Machine translated, please double check with an expert",
+  "fieldForm": {
+    "fields": ["Soil", "Season", "Rainfall", "Water"],
+    "options": {
+      "Black / Regur": "Black / Regur",
+      "Red": "Red",
+      "Alluvial": "Alluvial",
+      "Sandy": "Sandy",
+      "Laterite": "Laterite",
+      "Clay": "Clay",
+      "Kharif": "Kharif",
+      "Rabi": "Rabi",
+      "Zaid": "Zaid",
+      "Low": "Low",
+      "Medium": "Medium",
+      "High": "High",
+      "Rainfed only": "Rainfed only",
+      "Borewell": "Borewell",
+      "Canal": "Canal",
+      "Tank or pond": "Tank or pond",
+      "Drip or sprinkler": "Drip or sprinkler"
+    },
+    "choose": "Choose below",
+    "ready": "Ready to match",
+    "title": "Check your field",
+    "edit": "Tap any answer to change it.",
+    "submit": "Show my crops",
+    "question": "Question",
+    "unavailable": "Rainfall outlook unavailable",
+    "historical": "Open-Meteo historical seasonal estimate",
+    "manualRain": "Choose rainfall in the questionnaire"
+  }
 }

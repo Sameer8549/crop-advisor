@@ -17,7 +17,7 @@ from app.schemas import SoilCardParseResult
 # Verified against Sarvam Document AI extract / job-lifecycle and Google
 # generateContent / gemini-3.5-flash-lite documentation on 2026-12-07.
 SARVAM_EXTRACT_URL = "https://api.sarvam.ai/doc-ai/v1/job/extract"
-SARVAM_STATUS_URL = "https://api.sarvam.ai/doc-ai/v1/job/{job_id}"
+SARVAM_STATUS_URL = "https://api.sarvam.ai/doc-ai/v1/job/{job_id}/status"
 SARVAM_RESULTS_URL = "https://api.sarvam.ai/doc-ai/v1/job/{job_id}/results"
 GEMINI_URL = (
     "https://generativelanguage.googleapis.com/v1beta/models/"

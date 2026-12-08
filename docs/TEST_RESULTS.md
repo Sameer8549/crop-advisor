@@ -671,3 +671,4 @@ sarvam_translate: 0/60
 NOT READY: acceptance requires all checks and the Phase 8 gate.
 - Post-fix backend regression: 159 passed, 31 live deselected, one Starlette deprecation warning. Strict live archive: 3 seasonal cases passed across 8 locations, 8/25 calls. Focused real Sarvam Telugu round trip passed.
 - Forecast suite: 23 passed (15 deterministic and 8 live), 8/25 Open-Meteo calls, one Starlette deprecation warning.
+- Completed-card live check: Gemini HTTP 401. Sarvam initially HTTP 404 on polling; after correcting the status URL, 1 passed, 5/60 Sarvam requests reserved. All four measured values matched.

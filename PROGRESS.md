@@ -42,8 +42,8 @@ Executed check counts belong in `docs/TEST_RESULTS.md`. Implementation alone doe
 - BLOCKED — Firefox crashes on a blank page before app navigation with a SWGL framebuffer error; a graphics-only workaround failed. Exact laptop command is in `docs/RUN_ON_LAPTOP.md`. Chromium/WebKit diagnostics passed but do not establish complete coverage.
 - IN PROGRESS — What-if supports four factors and actual ranking-change descriptions. What-if, Other crops, memory and forecast UI remain flagged off pending browser acceptance. Owner: Codex.
 - NOT STARTED — Realtime partial-transcript UI and complete real-provider browser flows. REST/manual fallback is available. Owner: Codex.
-- BLOCKED — Positive soil extraction needs a completed permitted card at `backend/tests/fixtures/soil_card.jpg` and separately reviewed expected N/P/K/pH. Owner: user/reviewer.
-- BLOCKED — Sarvam extraction returned 404 despite matching the current documented route. Owner: Codex/provider to resolve availability.
+- DONE - Sarvam extracted all four independently transcribed readings from the Kullu results table. Local fixture and reproducibility details: docs/SOIL_CARD_FIXTURE.md.
+- DONE - Corrected the Sarvam status URL and verified completed-card extraction live.
 - BLOCKED — Gemini extraction returned 401. Owner: user/provider to authorize the ignored local credential.
 - BLOCKED — Mandi credential is missing. District auto-detect stays disabled pending terms/capability review; manual selection remains.
 - BLOCKED — Agronomy, rotation guidance, native-language copy and real farmer usefulness need expert/native/farmer review. No reviews or values are fabricated.

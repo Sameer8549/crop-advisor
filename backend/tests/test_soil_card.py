@@ -79,7 +79,7 @@ def test_documented_sarvam_multipart_status_and_results(transport, state):
     assert result["n"] == 90
     assert result["confidence"] == {"overall": 0.95, "uncertain": []}
     assert [request.method for request in seen] == ["POST", "GET", "GET"]
-    assert str(seen[1].url).endswith("/job/job-123")
+    assert str(seen[1].url).endswith("/job/job-123/status")
 
 
 @pytest.mark.parametrize("payload", [{"job_id": "../bad"}, {"job_id": "https://evil"}, {}])

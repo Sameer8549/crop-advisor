@@ -78,5 +78,16 @@
     "unavailable": "Rainfall outlook unavailable",
     "historical": "Open-Meteo historical seasonal estimate",
     "manualRain": "Choose rainfall in the questionnaire"
+  },
+  "weather": {
+    "title": "7-day precipitation forecast",
+    "offline": "Offline. The forecast will refresh when you reconnect.",
+    "unavailable": "Weather data is unavailable for this location.",
+    "loading": "Getting the forecast…",
+    "retry": "Retry forecast",
+    "total": "Forecast total for the week",
+    "wet": "Rain expected",
+    "dry": "Dry",
+    "note": "Forecast amounts can change. Check field conditions before sowing."
   }
 }

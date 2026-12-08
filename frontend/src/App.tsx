@@ -1847,6 +1847,8 @@ function Results({
 
       <WhySheet crop={crop} onToggle={() => setWhyOpen(!whyOpen)} open={whyOpen}>
         <SowingForecast
+          locale={locale}
+          labels={(i18n[locale as keyof typeof i18n] ?? enI18n).weather}
           lat={coordinates?.lat}
           lon={coordinates?.lon}
           enabled={farmerFeatureFlags.sowingForecast}
@@ -2518,7 +2520,12 @@ function Home({
       </div>
 
       <div className="home-actions">
-        <SowingForecast lat={coordinates?.lat} lon={coordinates?.lon} />
+        <SowingForecast
+          locale={locale}
+          labels={(i18n[locale as keyof typeof i18n] ?? enI18n).weather}
+          lat={coordinates?.lat}
+          lon={coordinates?.lon}
+        />
         <PrimaryButton extraClass="find-crop-button" onClick={onQuestions}>
           {t.findCrop}
         </PrimaryButton>

@@ -1,3 +1,4 @@
+import english from "../i18n/en.json";
 import { useEffect, useState } from "react";
 
 type Forecast = {
@@ -51,10 +52,14 @@ export async function loadForecast(
 export function SowingForecast({
   lat,
   lon,
+  locale = "en-IN",
+  labels = english.weather,
   enabled = true,
 }: {
   lat?: number;
   lon?: number;
+  locale?: string;
+  labels?: typeof english.weather;
   enabled?: boolean;
 }) {
   const [result, setResult] = useState<{ lat: number; lon: number; data: Forecast } | null>(null);
@@ -94,14 +99,10 @@ export function SowingForecast({
   if (!enabled || lat === undefined || lon === undefined) return null;
   if (!online || !result || result.lat !== lat || result.lon !== lon)
     return (
-      <section className="py-4" lang="en" aria-label="Seven-day precipitation forecast">
-        <h3>7-day precipitation forecast</h3>
+      <section className="py-4" lang={locale} aria-label={labels.title}>
+        <h3>{labels.title}</h3>
         <p role="status">
-          {!online
-            ? "Offline. The forecast will refresh when you reconnect."
-            : status === "failed"
-              ? "Weather data is unavailable for this location."
-              : "Getting the forecast for your location..."}
+          {!online ? labels.offline : status === "failed" ? labels.unavailable : labels.loading}
         </p>
         {online && status === "failed" && (
           <button
@@ -109,28 +110,39 @@ export function SowingForecast({
             className="min-h-12 underline"
             onClick={() => setAttempt((n) => n + 1)}
           >
-            Retry forecast
+            {labels.retry}
           </button>
         )}
       </section>
     );
+  const date = new Intl.DateTimeFormat(locale, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   return (
-    <section className="py-4" lang="en" aria-label="Seven-day precipitation forecast">
-      <h3>7-day precipitation forecast</h3>
-      <p>Weather forecast only. This does not identify good sowing days.</p>
+    <section className="py-4" lang={locale} aria-label={labels.title}>
+      <h3>{labels.title}</h3>
       <p>
-        Rain-expected means forecast precipitation above 0 mm, including rain, showers or snow. Dry
-        means 0 mm forecast.
+        {labels.total}:{" "}
+        <strong>
+          {number.format(result.data.days.reduce((sum, day) => sum + day.precipitation_mm, 0))} mm
+        </strong>
       </p>
+      <p>{labels.note}</p>
       <ul className="grid gap-2 py-3 sm:grid-cols-2">
         {result.data.days.map((day) => (
           <li key={day.date} className="tabular-nums">
-            <time dateTime={day.date}>{day.date}</time>: {day.label} · {day.precipitation_mm} mm
+            <time dateTime={day.date}>{date.format(new Date(day.date + "T00:00:00Z"))}</time>:{" "}
+            {day.label === "dry" ? labels.dry : labels.wet} · {number.format(day.precipitation_mm)}{" "}
+            mm
           </li>
         ))}
       </ul>
       <p>
-        Local dates: {result.data.timezone} · <a href={result.data.source}>Source: Open-Meteo</a>
+        {result.data.timezone} · <a href={result.data.source}>Open-Meteo</a>
       </p>
     </section>
   );

@@ -57,3 +57,4 @@ Executed check counts belong in `docs/TEST_RESULTS.md`. Implementation alone doe
 5. Regenerate reports from evidence; commit and push each logical step.
 6. Phase 8 remains IN PROGRESS. Never deploy without a new explicit instruction.
 - Weather recovery: Chromium passed the GPS → 503 → manual retry → seven forecast days flow with mocked weather responses. Production build passed. The two targeted Tamil/Telugu small-phone checks passed; full matrix remains open.
+- Positive soil-card validation uses a separate anonymized backend/tests/fixtures/soil_card_completed.jpg and soil_card_completed.expected.json with four independently transcribed numeric fields (n, p, k, ph). The blank NCERT card remains a negative control. Both providers require the completed fixture for positive acceptance.

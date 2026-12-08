@@ -20,6 +20,8 @@ Executed check counts belong in `docs/TEST_RESULTS.md`. Implementation alone doe
 
 ## Current work and owners
 
+- IN PROGRESS — December 9 follow-up: frontend and backend localhost health both responded. A live forecast through the frontend proxy returned seven days for the Bengaluru test coordinates. A separate budgeted live run had five passing checks and three failures: forecast returned no result, and Kannada and Tamil speech round-trips failed. Provider reliability is still open. The existing NCERT fixture is blank and cannot establish correct extraction of completed-card readings.
+
 - IN PROGRESS — Home now uses the GPS seven-day forecast alongside the seasonal estimate. Seasonal responses no longer overwrite questionnaire answers. Crop posters have reduced-motion-aware leaf and fruit animation. Browser wiring and live provider tests are separate acceptance checks.
 
 - IN PROGRESS — Replaced the status-screen demos with browser connection status and real navigation. Redesigned the in-app mark and moved poster content and controls into document flow. Manual soil-card edits now apply only after confirmation. Playwright captures the phone workflow and checks the actual recommendation request. Provider verification and the complete device matrix remain open.

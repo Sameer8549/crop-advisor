@@ -4395,3 +4395,36 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+.manual-place {
+  display: grid;
+  gap: 4px;
+  margin-block: 8px;
+}
+
+.manual-place input {
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-chip);
+  background: white;
+}
+
+.live-card-camera {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.field-pattern {
+  animation: field-breeze 9s ease-in-out infinite alternate;
+}
+
+@keyframes field-breeze {
+  from {
+    transform: scale(1.03) translateX(-1%);
+  }
+  to {
+    transform: scale(1.08) translateX(1%);
+  }
+}

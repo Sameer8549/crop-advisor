@@ -4,9 +4,13 @@ test("real backend recommendation and saved result", async ({ page }) => {
     route.abort("blockedbyclient"),
   );
   await page.goto("/");
+  await expect(page.locator(".language-tile")).toHaveCount(5);
   await page.getByRole("button", { name: "English English", exact: true }).click();
   await page.getByRole("button", { name: "Enter location manually", exact: true }).click();
+  await page.locator(".manual-place input").nth(1).fill("Mysuru");
   await page.getByRole("button", { name: "Use this location", exact: true }).click();
+  await expect(page.locator(".field-greeting h1")).toHaveText("Mysuru");
+  await expect(page.locator(".rain-strip")).toContainText("Rainfall outlook unavailable");
   await page.getByRole("button", { name: "Find my crop", exact: true }).click();
   const answers = [/Black \/ Regur/, /Kharif/, /Medium/, /Rainfed only/];
   for (let step = 0; step < 4; step++) {

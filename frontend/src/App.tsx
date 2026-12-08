@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { startOfflineQueue, clearOfflineData, queueFieldSync } from "./api/offlineQueue";
 import { SowingForecast } from "./features/SowingForecast";
 import { OtherCrops, WhatIf, SeasonMemory } from "./features/FarmerFeatures";
@@ -133,14 +133,17 @@ const copy = new Proxy(i18n, {
     return (target as Record<string, typeof enI18n>)[locale]?.copy ?? target[fallbackLocale].copy;
   },
 }) as unknown as Record<string, (typeof enI18n)["copy"]>;
-const languages = languageCatalog.map((language, index) => ({
-  label: language.name_native,
-  name: language.name_en,
-  locale: language.code,
-  color: ["lime", "soil-red", "marigold", "cyan", "bougainvillea", "paddy", "indigo"][index % 7],
-  contrast: (index % 3 === 1 ? "ink" : "white") as "ink" | "white",
-  reviewed: language.reviewed,
-}));
+const supportedLocales = new Set(["en-IN", "kn-IN", "hi-IN", "te-IN", "ta-IN"]);
+const languages = languageCatalog
+  .filter(({ code }) => supportedLocales.has(code))
+  .map((language, index) => ({
+    label: language.name_native,
+    name: language.name_en,
+    locale: language.code,
+    color: ["lime", "soil-red", "marigold", "cyan", "bougainvillea", "paddy", "indigo"][index % 7],
+    contrast: (index % 3 === 1 ? "ink" : "white") as "ink" | "white",
+    reviewed: language.reviewed,
+  }));
 
 function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
   const attrs = {
@@ -481,21 +484,23 @@ function LanguagePicker({
 
 function LocationScreen({
   locale,
-  listening,
-  setListening,
   onContinue,
   onLocation,
 }: {
   locale: Locale;
-  listening: boolean;
-  setListening: (value: boolean) => void;
-  onContinue: () => void;
+  onContinue: (label: string, manual?: boolean) => void;
   onLocation: (lat: number, lon: number) => void;
 }) {
   const t = copy[locale];
   const [sheetOpen, setSheetOpen] = useState(false);
   const [finding, setFinding] = useState(false);
-  const [place, setPlace] = useState({ state: "Karnataka", district: "Raichur", village: "Manvi" });
+  const [place, setPlace] = useState({ state: "", district: "", village: "" });
+  const [locationError, setLocationError] = useState("");
+  const useManual = () => {
+    setFinding(false);
+    setLocationError("Location unavailable. Enter your field location or continue without GPS.");
+    setSheetOpen(true);
+  };
 
   const useLocation = () => {
     setFinding(true);
@@ -503,35 +508,14 @@ function LocationScreen({
       navigator.geolocation.getCurrentPosition(
         (position) => {
           onLocation(position.coords.latitude, position.coords.longitude);
-          window.setTimeout(onContinue, 550);
+          onContinue("GPS location");
         },
-        () => window.setTimeout(onContinue, 550),
-        { timeout: 3000 },
+        useManual,
+        { timeout: 8000, maximumAge: 60000 },
       );
     } else {
-      window.setTimeout(onContinue, 550);
+      useManual();
     }
-  };
-
-  const options = {
-    state: ["Karnataka", "Maharashtra", "Madhya Pradesh"],
-    district: ["Raichur", "Kalaburagi", "Ballari"],
-    village: ["Manvi", "Sirwar", "Kavital"],
-  };
-
-  const cycle = (key: keyof typeof place) => {
-    const values = options[key];
-    const current = values.indexOf(place[key]);
-    setPlace({ ...place, [key]: values[(current + 1) % values.length] });
-  };
-
-  const useVoice = () => {
-    if (listening) return;
-    setListening(true);
-    window.setTimeout(() => {
-      setListening(false);
-      useLocation();
-    }, 1200);
   };
 
   return (
@@ -582,23 +566,35 @@ function LocationScreen({
               </button>
             </div>
             <div className="picker-list">
+              {locationError && <p role="status">{locationError}</p>}
               {(["state", "district", "village"] as const).map((key) => (
-                <button key={key} onClick={() => cycle(key)} type="button">
+                <label className="manual-place" key={key}>
                   <span>{t[key]}</span>
-                  <strong>{place[key]}</strong>
-                  <Icon name="chevron" size={20} />
-                </button>
+                  <input
+                    maxLength={80}
+                    value={place[key]}
+                    onChange={(event) => setPlace({ ...place, [key]: event.target.value })}
+                  />
+                </label>
               ))}
             </div>
-            <PrimaryButton onClick={onContinue}>{t.saveLocation}</PrimaryButton>
+            <PrimaryButton
+              onClick={() =>
+                onContinue(
+                  Object.values(place)
+                    .reverse()
+                    .map((part) => part.trim())
+                    .filter(Boolean)
+                    .join(", ") || "Location not set",
+                  true,
+                )
+              }
+            >
+              {t.saveLocation}
+            </PrimaryButton>
           </div>
         </div>
       )}
-      <VoiceButton
-        label={listening ? t.listening : t.voicePrompt}
-        listening={listening}
-        onClick={useVoice}
-      />
     </section>
   );
 }
@@ -992,24 +988,60 @@ function ScanFlow({
   onImage: (image: Blob) => Promise<void>;
 }) {
   const [capturing, setCapturing] = useState(false);
+  const [cameraReady, setCameraReady] = useState(false);
+  const [cameraError, setCameraError] = useState("");
+  const video = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const active = useRef(false);
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+    };
+  }, []);
   const capture = async () => {
     setCapturing(true);
     try {
-      const stream = await navigator.mediaDevices?.getUserMedia({ video: true });
-      const track = stream?.getVideoTracks()[0];
+      setCameraError("");
+      if (!cameraReady) {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false,
+        });
+        if (!active.current || !video.current) {
+          stream.getTracks().forEach((track) => track.stop());
+          return;
+        }
+        streamRef.current = stream;
+        video.current.srcObject = stream;
+        await video.current.play();
+        setCameraReady(true);
+        return;
+      }
+      const frame = video.current;
+      if (!frame?.videoWidth || !frame.videoHeight) throw new Error("Camera frame unavailable");
       const canvas = document.createElement("canvas");
-      canvas.width = 640;
-      canvas.height = 480;
+      const scale = Math.min(1, 1600 / Math.max(frame.videoWidth, frame.videoHeight));
+      canvas.width = Math.round(frame.videoWidth * scale);
+      canvas.height = Math.round(frame.videoHeight * scale);
       const context = canvas.getContext("2d");
-      if (context) context.fillStyle = "#d5d5d5";
+      if (!context) throw new Error("Camera capture unavailable");
+      context.drawImage(frame, 0, 0, canvas.width, canvas.height);
       const blob = await new Promise<Blob | null>((resolve) =>
         canvas.toBlob(resolve, "image/jpeg", 0.8),
       );
-      track?.stop();
-      if (blob) await onImage(blob);
+      if (!blob) throw new Error("Camera encoding failed");
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      setCameraReady(false);
+      await onImage(blob);
+      if (active.current) onCaptured();
+    } catch {
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      setCameraReady(false);
+      setCameraError("Camera or scan unavailable. Try again or enter values manually.");
     } finally {
       setCapturing(false);
-      onCaptured();
     }
   };
   return (
@@ -1027,17 +1059,21 @@ function ScanFlow({
           <i />
           <i />
           <i />
-          <div className="sample-card">
-            <span>Soil Health Card</span>
-            <b>pH 7.2</b>
-            <b>N 280 · P 24 · K 180</b>
-          </div>
+          <video ref={video} muted playsInline hidden={!cameraReady} className="live-card-camera" />
+          {!cameraReady && <Icon name="camera" size={56} />}
         </div>
         <p>Place the whole card inside the four corners. Keep it flat and avoid glare.</p>
       </div>
       <div className="scan-actions">
-        <PrimaryButton icon="camera" onClick={capture}>
-          {capturing ? "Reading card…" : "Take photo"}
+        {cameraError && <p role="status">{cameraError}</p>}
+        <PrimaryButton icon="camera" onClick={capture} disabled={capturing}>
+          {capturing
+            ? cameraReady
+              ? "Capturing…"
+              : "Working…"
+            : cameraReady
+              ? "Take photo"
+              : "Open camera"}
         </PrimaryButton>
         <button onClick={onManual} type="button">
           Enter values manually
@@ -1413,7 +1449,7 @@ function WhySheet({
           <button
             onClick={() =>
               window.open(
-                "https://www.google.com/maps/search/?api=1&query=Krishi+Vigyan+Kendra+Raichur",
+                "https://www.google.com/maps/search/?api=1&query=Krishi+Vigyan+Kendra",
                 "_blank",
                 "noopener,noreferrer",
               )
@@ -1424,7 +1460,7 @@ function WhySheet({
               <Icon name="location" />
             </span>
             <div>
-              <strong>Raichur Krishi Vigyan Kendra</strong>
+              <strong>Find a Krishi Vigyan Kendra</strong>
               <small>Find the nearest centre</small>
             </div>
             <Icon name="chevron" />
@@ -2469,9 +2505,9 @@ function SystemStates({
 
 function Home({
   locale,
+  locationLabel,
+  rainBand,
   languageLabel,
-  listening,
-  setListening,
   onLanguage,
   onQuestions,
   onScan,
@@ -2479,9 +2515,9 @@ function Home({
   onSettings,
 }: {
   locale: Locale;
+  locationLabel: string;
+  rainBand: string | null;
   languageLabel: string;
-  listening: boolean;
-  setListening: (value: boolean) => void;
   onLanguage: () => void;
   onQuestions: () => void;
   onScan: () => void;
@@ -2489,14 +2525,6 @@ function Home({
   onSettings: () => void;
 }) {
   const t = copy[locale];
-  const useHomeVoice = () => {
-    if (listening) return;
-    setListening(true);
-    window.setTimeout(() => {
-      setListening(false);
-      onQuestions();
-    }, 1200);
-  };
 
   return (
     <section className="home-screen screen">
@@ -2520,7 +2548,7 @@ function Home({
         </header>
         <div className="field-greeting">
           <span>{t.homeGreeting}</span>
-          <h1>Raichur</h1>
+          <h1>{locationLabel}</h1>
           <div className="season-chip">
             <Icon name="sprout" size={19} />
             {t.season}
@@ -2537,10 +2565,13 @@ function Home({
           </span>
           <div>
             <small>{t.rainOutlook}</small>
-            <strong>{t.rainDetail}</strong>
-            <span>{t.weatherSource}</span>
+            <strong>{rainBand || "Rainfall outlook unavailable"}</strong>
+            <span>
+              {rainBand
+                ? "Open-Meteo historical seasonal estimate"
+                : "Choose rainfall in the questionnaire"}
+            </span>
           </div>
-          <b>{t.rainfall}</b>
         </div>
       </div>
 
@@ -2571,11 +2602,7 @@ function Home({
           </button>
         </div>
       </div>
-      <VoiceButton
-        label={listening ? t.listening : t.voicePrompt}
-        listening={listening}
-        onClick={useHomeVoice}
-      />
+      <VoiceButton label={t.voicePrompt} listening={false} onClick={onQuestions} />
     </section>
   );
 }
@@ -2587,12 +2614,12 @@ export default function App() {
   const [languageLabel, setLanguageLabel] = useState("English");
   const [fieldColor, setFieldColor] = useState("marigold");
   const [flooding, setFlooding] = useState(false);
-  const [listening, setListening] = useState(false);
+  const [locationLabel, setLocationLabel] = useState("Location not set");
   const [questionStart, setQuestionStart] = useState(0);
   const [answers, setAnswers] = useState<Answers>({
     soil: "",
     season: "Kharif",
-    rain: "Medium",
+    rain: "",
     water: "",
   });
   const [fields, setFields] = useState<SavedField[]>(() => {
@@ -2610,7 +2637,7 @@ export default function App() {
   const [toast, setToast] = useState<{ message: string; kind: "tick" | "cross" } | null>(null);
   const [busy, setBusy] = useState("");
   const [coordinates, setCoordinates] = useState<{ lat: number; lon: number } | null>(null);
-  const [rainBand, setRainBand] = useState("Medium");
+  const [rainBand, setRainBand] = useState<string | null>(null);
   const [cropResults, setCropResults] = useState<CropResult[]>(sampleCrops);
   const [excluded, setExcluded] = useState<RecommendationResponse["excluded"]>([]);
   const [resultSource, setResultSource] = useState("");
@@ -2767,9 +2794,15 @@ export default function App() {
       {screen === "language" && <LanguagePicker locale={locale} onChoose={chooseLanguage} />}
       {screen === "location" && (
         <LocationScreen
-          listening={listening}
           locale={locale}
-          onContinue={() => setScreen("home")}
+          onContinue={(label, manual) => {
+            setLocationLabel(label);
+            if (manual) {
+              setCoordinates(null);
+              setRainBand(null);
+            }
+            setScreen("home");
+          }}
           onLocation={(lat, lon) => {
             setCoordinates({ lat, lon });
             void outlook(lat, lon, apiEnum(answers.season))
@@ -2777,18 +2810,18 @@ export default function App() {
                 if (value) {
                   const band = value.band[0].toUpperCase() + value.band.slice(1);
                   setRainBand(band);
-                  setAnswers({ ...answers, rain: band });
+                  setAnswers((current) => (current.rain ? current : { ...current, rain: band }));
                 }
               })
               .catch(() => undefined);
           }}
-          setListening={setListening}
         />
       )}
       {screen === "home" && (
         <Home
+          locationLabel={locationLabel}
+          rainBand={rainBand}
           languageLabel={languageLabel}
-          listening={listening}
           locale={locale}
           onLanguage={() => setScreen("language")}
           onFields={() => setScreen("fields")}
@@ -2798,7 +2831,6 @@ export default function App() {
           }}
           onScan={() => setScreen("scan")}
           onSettings={() => setScreen("settings")}
-          setListening={setListening}
         />
       )}
       {screen === "questions" && (

@@ -20,6 +20,8 @@ Executed check counts belong in `docs/TEST_RESULTS.md`. Implementation alone doe
 
 ## Current work and owners
 
+- IN PROGRESS — Farmer product revision: the picker offers English, Kannada, Hindi, Telugu and Tamil. Manual locations use actual entered names and the home rainfall display uses a returned estimate. Camera capture sends real frame pixels. Full Tamil/Telugu UI translation, live provider latency, sourced crop expansion, and real-device camera/scan checks remain open.
+
 - DONE — Restored dependencies and browser binaries outside OneDrive. No current dependency-install blocker is claimed.
 - DONE — Fixed preview proxy, speech form contract, upload-size allowance and trusted-proxy handling.
 - DONE — Integrated anonymous field sync and durable offline queue; fixed queue types and reconnect race.

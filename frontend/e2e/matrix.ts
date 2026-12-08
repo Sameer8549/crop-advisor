@@ -1,5 +1,5 @@
 import catalog from "../src/i18n/languages.json" with { type: "json" };
-const requiredLanguages = ["en-IN", "kn-IN", "hi-IN", "ta-IN", "te-IN", "ml-IN", "mr-IN", "bn-IN"];
+const requiredLanguages = ["en-IN", "kn-IN", "hi-IN", "ta-IN", "te-IN"];
 const languages = catalog.filter((language) => requiredLanguages.includes(language.code));
 if (languages.length !== requiredLanguages.length)
   throw new Error("Required matrix language missing");

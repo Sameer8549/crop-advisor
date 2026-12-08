@@ -4402,6 +4402,12 @@ button {
   margin-block: 8px;
 }
 
+.language-screen h1 {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
 .manual-place input {
   min-height: 48px;
   padding: 8px 12px;

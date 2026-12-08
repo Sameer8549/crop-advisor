@@ -1,0 +1,11 @@
+# Crop expansion evidence
+
+The [ICAR-CRIDA Gadag district contingency plan](https://www.icar-crida.res.in/CP-2012/statewiseplans/Karnataka%20%28Pdf%29/UAS%2C%20Dharward/KA9-Gadag%203.2.2011.pdf#page=14) lists chickpea, safflower and sunflower in its rabi cropping systems for deep black soils in Gadag, Karnataka.
+
+| Candidate | Documented context | TODO-VERIFY before ranking |
+| --- | --- | --- |
+| Chickpea | Gadag, rabi, deep black soil | Current district guidance, rainfall and irrigation fit, duration and sowing window |
+| Safflower | Gadag, rabi, deep black soil | Current district guidance, rainfall and irrigation fit, duration and sowing window |
+| Sunflower | Gadag, rabi, deep black soil | Current district guidance, rainfall and irrigation fit, duration and sowing window |
+
+The current rules engine does not scope rankings to districts. Keep these candidates out of ranking until suitable local rules and their sources are verified.

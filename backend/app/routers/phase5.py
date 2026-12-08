@@ -27,8 +27,8 @@ def outlook(lat: float, lon: float, season: Season):
 
 
 @router.post("/soil-card/parse")
-async def soil_card_parse(image: Annotated[UploadFile, File(...)]):
-    content = await image.read(10 * 1024 * 1024 + 1)
+def soil_card_parse(image: Annotated[UploadFile, File(...)]):
+    content = image.file.read(10 * 1024 * 1024 + 1)
     if len(content) > 10 * 1024 * 1024:
         return {"fallback": "manual"}
     return parse_soil_card(

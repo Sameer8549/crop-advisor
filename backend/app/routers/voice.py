@@ -26,12 +26,12 @@ def _validate_audio(audio: bytes, content_type: str) -> None:
 
 
 @router.post("/transcribe")
-async def transcribe_audio(
+def transcribe_audio(
     audio: UploadFile = File(...),  # noqa: B008
     lang: str = Form("en-IN"),  # noqa: B008
     expected_field: str | None = Form(None),  # noqa: B008
 ):
-    content = await audio.read(MAX_AUDIO_BYTES + 1)
+    content = audio.file.read(MAX_AUDIO_BYTES + 1)
     try:
         _validate_audio(content, audio.content_type or "application/octet-stream")
     except ValueError as exc:

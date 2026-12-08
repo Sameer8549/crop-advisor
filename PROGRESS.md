@@ -20,6 +20,8 @@ Executed check counts belong in `docs/TEST_RESULTS.md`. Implementation alone doe
 
 ## Current work and owners
 
+- IN PROGRESS — Tamil and Telugu onboarding and questionnaire now load dedicated locale catalogs. Structural catalog tests pass. Remaining hard-coded screens, backend recommendation translations and native review still need work. Browser matrix selects each locale's own copy.
+
 - IN PROGRESS — December 9 follow-up: frontend and backend localhost health both responded. A live forecast through the frontend proxy returned seven days for the Bengaluru test coordinates. A separate budgeted live run had five passing checks and three failures: forecast returned no result, and Kannada and Tamil speech round-trips failed. Provider reliability is still open. The existing NCERT fixture is blank and cannot establish correct extraction of completed-card readings.
 
 - IN PROGRESS — Home now uses the GPS seven-day forecast alongside the seasonal estimate. Seasonal responses no longer overwrite questionnaire answers. Crop posters have reduced-motion-aware leaf and fruit animation. Browser wiring and live provider tests are separate acceptance checks.

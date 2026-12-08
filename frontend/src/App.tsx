@@ -7,6 +7,8 @@ import { seasonRecord, type SeasonRecord } from "./features/farmer";
 import enI18n from "./i18n/en.json";
 import hiI18n from "./i18n/hi.json";
 import knI18n from "./i18n/kn.json";
+import taI18n from "./i18n/ta.json";
+import teI18n from "./i18n/te.json";
 import languageCatalog from "./i18n/languages.json";
 import {
   outlook,
@@ -126,7 +128,13 @@ function toCropResults(response: RecommendationResponse): CropResult[] {
   }));
 }
 
-const i18n = { "en-IN": enI18n, "kn-IN": knI18n, "hi-IN": hiI18n } as const;
+const i18n = {
+  "en-IN": enI18n,
+  "kn-IN": knI18n,
+  "hi-IN": hiI18n,
+  "ta-IN": taI18n,
+  "te-IN": teI18n,
+} as const;
 const fallbackLocale = "en-IN";
 const copy = new Proxy(i18n, {
   get(target, locale: string) {

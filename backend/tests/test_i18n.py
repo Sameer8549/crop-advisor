@@ -25,12 +25,16 @@ def test_language_catalog_has_22_languages_plus_english():
     assert {language["code"] for language in languages} >= {"en-IN", "kn-IN", "hi-IN"}
 
 
-def test_reviewed_i18n_files_have_no_empty_strings_and_preserve_placeholders():
+def test_ui_catalogs_have_no_empty_strings_and_preserve_placeholders():
     english = json.loads((I18N / "en.json").read_text(encoding="utf-8"))
     english_strings = list(flatten(english))
     assert all(value.strip() for value in english_strings)
-    for path in (I18N / "en.json", I18N / "kn.json", I18N / "hi.json"):
+    for code in ("en", "kn", "hi", "ta", "te"):
+        path = I18N / f"{code}.json"
         data = json.loads(path.read_text(encoding="utf-8"))
+        assert data["copy"].keys() == english["copy"].keys()
+        assert data["questions"].keys() == english["questions"].keys()
+        assert len(list(flatten(data))) == len(english_strings)
         assert all(value.strip() for value in flatten(data))
         assert all(
             PLACEHOLDER.findall(value) == PLACEHOLDER.findall(english_strings[index])

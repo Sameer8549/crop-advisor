@@ -4,6 +4,8 @@ import { languages, viewports, textSizes, contrasts } from "./matrix";
 import en from "../src/i18n/en.json" with { type: "json" };
 import hi from "../src/i18n/hi.json" with { type: "json" };
 import kn from "../src/i18n/kn.json" with { type: "json" };
+import ta from "../src/i18n/ta.json" with { type: "json" };
+import te from "../src/i18n/te.json" with { type: "json" };
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 
@@ -92,7 +94,8 @@ for (const [width, height] of viewports)
             });
           const button = (name: string) => page.getByRole("button", { name, exact: true });
           const back = () => button("Back").click();
-          const translation = language.code === "hi-IN" ? hi : language.code === "kn-IN" ? kn : en;
+          const translations = { "hi-IN": hi, "kn-IN": kn, "ta-IN": ta, "te-IN": te };
+          const translation = translations[language.code as keyof typeof translations] ?? en;
           const c = translation.copy;
           const choose = () =>
             page

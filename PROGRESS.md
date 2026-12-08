@@ -20,6 +20,8 @@ Executed check counts belong in `docs/TEST_RESULTS.md`. Implementation alone doe
 
 ## Current work and owners
 
+- IN PROGRESS — Home now uses the GPS seven-day forecast alongside the seasonal estimate. Seasonal responses no longer overwrite questionnaire answers. Crop posters have reduced-motion-aware leaf and fruit animation. Browser wiring and live provider tests are separate acceptance checks.
+
 - IN PROGRESS — Replaced the status-screen demos with browser connection status and real navigation. Redesigned the in-app mark and moved poster content and controls into document flow. Manual soil-card edits now apply only after confirmation. Playwright captures the phone workflow and checks the actual recommendation request. Provider verification and the complete device matrix remain open.
 
 - IN PROGRESS — Farmer product revision: the picker offers English, Kannada, Hindi, Telugu and Tamil. Manual locations use actual entered names and the home rainfall display uses a returned estimate. Camera capture sends real frame pixels. Full Tamil/Telugu UI translation, live provider latency, sourced crop expansion, and real-device camera/scan checks remain open.

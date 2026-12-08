@@ -4497,6 +4497,24 @@ button {
   animation: field-breeze 9s ease-in-out infinite alternate;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .poster-stage > .result-crop-art .plant-leaf,
+  .poster-stage > .result-crop-art .crop-fruit {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: crop-sway 4s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes crop-sway {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+
 @keyframes field-breeze {
   from {
     transform: scale(1.03) translateX(-1%);

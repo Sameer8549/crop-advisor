@@ -2395,6 +2395,7 @@ function SystemStates({
 
 function Home({
   locale,
+  coordinates,
   locationLabel,
   rainBand,
   languageLabel,
@@ -2405,6 +2406,7 @@ function Home({
   onSettings,
 }: {
   locale: Locale;
+  coordinates: { lat: number; lon: number } | null;
   locationLabel: string;
   rainBand: string | null;
   languageLabel: string;
@@ -2466,6 +2468,7 @@ function Home({
       </div>
 
       <div className="home-actions">
+        <SowingForecast lat={coordinates?.lat} lon={coordinates?.lon} />
         <PrimaryButton extraClass="find-crop-button" onClick={onQuestions}>
           {t.findCrop}
         </PrimaryButton>
@@ -2527,6 +2530,19 @@ export default function App() {
   const [busy, setBusy] = useState("");
   const [coordinates, setCoordinates] = useState<{ lat: number; lon: number } | null>(null);
   const [rainBand, setRainBand] = useState<string | null>(null);
+  useEffect(() => {
+    setRainBand(null);
+    if (!coordinates || !answers.season) return;
+    let current = true;
+    void outlook(coordinates.lat, coordinates.lon, apiEnum(answers.season))
+      .then((value) => {
+        if (current && value) setRainBand(value.band);
+      })
+      .catch(() => undefined);
+    return () => {
+      current = false;
+    };
+  }, [coordinates, answers.season]);
   const [cropResults, setCropResults] = useState<CropResult[]>(sampleCrops);
   const [excluded, setExcluded] = useState<RecommendationResponse["excluded"]>([]);
   const [resultSource, setResultSource] = useState("");
@@ -2693,20 +2709,12 @@ export default function App() {
           }}
           onLocation={(lat, lon) => {
             setCoordinates({ lat, lon });
-            void outlook(lat, lon, apiEnum(answers.season))
-              .then((value) => {
-                if (value) {
-                  const band = value.band[0].toUpperCase() + value.band.slice(1);
-                  setRainBand(band);
-                  setAnswers((current) => (current.rain ? current : { ...current, rain: band }));
-                }
-              })
-              .catch(() => undefined);
           }}
         />
       )}
       {screen === "home" && (
         <Home
+          coordinates={coordinates}
           locationLabel={locationLabel}
           rainBand={rainBand}
           languageLabel={languageLabel}

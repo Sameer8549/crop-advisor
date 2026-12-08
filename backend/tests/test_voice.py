@@ -54,6 +54,7 @@ def test_matcher_kn_hi_ta_te():
         ("கரிசல் மண்", "ta-IN", "black"),
         ("బోర్‌వెల్", "te-IN", "borewell"),
     ]
+    cases.append(("నల్ల మట్టి", "te-IN", "black"))
     for transcript, lang, value in cases:
         assert match_transcript(transcript, lang)["value"] == value
 

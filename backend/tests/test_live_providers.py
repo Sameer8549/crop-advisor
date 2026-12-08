@@ -20,7 +20,7 @@ import pytest
 from app.config import get_settings
 from app.schemas import Season
 from app.services.matcher import match_transcript
-from app.services.outlook import get_outlook
+from app.services.outlook import _fetch_archive, get_outlook
 from app.services.stt import _gnani_transcribe, _sarvam_transcribe, transcribe
 from app.services.tts import _gnani_speak, _sarvam_speak, speak
 
@@ -201,7 +201,20 @@ def test_open_meteo_real_outlook(season: Season) -> None:
         (13.0033, 76.1004),
         (16.2120, 77.3439),
     ]
-    for lat, lon in points:
+
+    def fetch(lat, lon):
         _budget("open_meteo")
-        result = get_outlook(lat, lon, season)
-        assert result is None or result["band"] in {"low", "medium", "high"}
+        return _fetch_archive(lat, lon)
+
+    for lat, lon in points:
+        result = get_outlook(lat, lon, season, fetcher=fetch)
+        assert result is not None, f"No archive outlook for {lat}, {lon}, {season.value}"
+        assert result["years"] == 7
+        mm = result["mm"]
+        assert 0 <= mm < float("inf")
+        assert result["band"] == ("low" if mm < 400 else "medium" if mm <= 800 else "high")
+
+        def unexpected_fetch(*args):
+            pytest.fail("Repeated coordinates triggered another archive request")
+
+        assert get_outlook(lat, lon, season, fetcher=unexpected_fetch) == result

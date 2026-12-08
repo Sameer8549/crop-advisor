@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import math
 import time
+from collections import OrderedDict
 from datetime import date
+from threading import Lock
 from typing import Any
 
 import httpx
@@ -14,7 +17,8 @@ SEASON_MONTHS = {
     Season.RABI: {1, 2, 3, 11, 12},
     Season.ZAID: {3, 4, 5, 6},
 }
-_cache: dict[tuple[float, float, str], tuple[float, dict[str, Any]]] = {}
+_cache: OrderedDict[tuple[float, float], tuple[float, dict]] = OrderedDict()
+_cache_lock = Lock()
 
 
 def _fetch_archive(lat: float, lon: float) -> dict[str, Any]:
@@ -50,26 +54,37 @@ def get_outlook(
     fetcher=_fetch_archive,
     now: float | None = None,
 ) -> dict[str, Any] | None:
-    key = (round(lat, 2), round(lon, 2), season.value)
+    key = (round(lat, 2), round(lon, 2))
     current = time.time() if now is None else now
-    cached = _cache.get(key)
-    if cached and current - cached[0] < 24 * 60 * 60:
-        return cached[1]
+    with _cache_lock:
+        cached = _cache.get(key)
+        if cached and 0 <= current - cached[0] < 86400:
+            _cache.move_to_end(key)
+            return cached[1].get(season)
     try:
-        payload = fetcher(key[0], key[1])
-        dates = payload["daily"]["time"]
-        precipitation = payload["daily"]["precipitation_sum"]
-        months = SEASON_MONTHS[season]
-        totals: dict[int, float] = {}
-        for day, value in zip(dates, precipitation, strict=False):
-            if value is not None and date.fromisoformat(day).month in months:
-                year = date.fromisoformat(day).year
-                totals[year] = totals.get(year, 0.0) + float(value)
-        if not totals:
-            return None
-        average = round(sum(totals.values()) / len(totals), 1)
-        result = {"mm": average, "band": _band(average), "years": len(totals)}
-        _cache[key] = (current, result)
-        return result
-    except Exception:
+        daily = fetcher(*key)["daily"]
+        totals: dict[Season, dict[int, float]] = {s: {} for s in Season}
+        for day, value in zip(daily["time"], daily["precipitation_sum"], strict=True):
+            if value is None:
+                continue
+            if type(value) not in (float, int) or not math.isfinite(value) or value < 0:
+                return None
+            observation = date.fromisoformat(day)
+            for period, months in SEASON_MONTHS.items():
+                if observation.month in months:
+                    years = totals[period]
+                    years[observation.year] = years.get(observation.year, 0.0) + value
+        results = {}
+        for period, yearly in totals.items():
+            if len(yearly) == 7:
+                mm = round(sum(yearly.values()) / 7, 1)
+                results[period] = {"mm": mm, "band": _band(mm), "years": 7}
+    except (httpx.HTTPError, KeyError, TypeError, ValueError, ArithmeticError):
         return None
+    if len(results) == len(SEASON_MONTHS):
+        with _cache_lock:
+            _cache[key] = (current, results)
+            _cache.move_to_end(key)
+            if len(_cache) > 256:
+                _cache.popitem(last=False)
+    return results.get(season)

@@ -28,6 +28,18 @@ def test_outlook_averages_seasonal_years_and_bands():
     assert result == {"mm": 100.0, "band": "low", "years": 7}
 
 
+def test_switching_seasons_reuses_location_archive():
+    from unittest.mock import Mock
+
+    archive = Mock(return_value=_archive_payload())
+    amounts = [
+        get_outlook(15, 76, season, fetcher=archive, now=3)["mm"]
+        for season in (Season.KHARIF, Season.RABI, Season.ZAID)
+    ]
+    assert amounts == [100, 500, 100]
+    archive.assert_called_once_with(15, 76)
+
+
 def test_outlook_returns_null_on_provider_failure():
     assert get_outlook(1, 2, Season.RABI, fetcher=lambda lat, lon: 1 / 0, now=2) is None
 

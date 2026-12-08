@@ -669,3 +669,4 @@ sarvam_translate: 0/60
 ## Overall status
 
 NOT READY: acceptance requires all checks and the Phase 8 gate.
+- Post-fix backend regression: 159 passed, 31 live deselected, one Starlette deprecation warning. Strict live archive: 3 seasonal cases passed across 8 locations, 8/25 calls. Focused real Sarvam Telugu round trip passed.

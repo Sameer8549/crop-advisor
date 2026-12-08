@@ -38,7 +38,7 @@ type Screen =
   | "settings"
   | "system-states";
 type Locale = string;
-type VoiceState = "idle" | "listening" | "denied";
+type VoiceState = "idle" | "requesting" | "listening" | "processing" | "denied";
 type IconName =
   | "sprout"
   | "mic"
@@ -790,40 +790,67 @@ function QuestionFlow({
     setMorphKey((current) => current + 1);
   };
 
-  const startVoice = () => {
-    if (!navigator.mediaDevices || !window.MediaRecorder) {
-      setVoiceState("denied");
+  const capture = useRef<AbortController | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  useEffect(() => {
+    setVoiceState("idle");
+    return () => {
+      capture.current?.abort();
+      capture.current = null;
+    };
+  }, [key, locale]);
+
+  const startVoice = async () => {
+    if (capture.current) {
+      if (recorderRef.current?.state === "recording") recorderRef.current.stop();
       return;
     }
-    setVoiceState("listening");
+    const controller = new AbortController();
+    capture.current = controller;
+    let stream: MediaStream | undefined;
+    let timer: number | undefined;
+    setVoiceState("requesting");
     setTranscript("");
-    void navigator.mediaDevices
-      .getUserMedia({ audio: true })
-      .then(
-        (stream) =>
-          new Promise<Blob>((resolve) => {
-            const recorder = new MediaRecorder(stream);
-            const chunks: Blob[] = [];
-            recorder.ondataavailable = (event) => chunks.push(event.data);
-            recorder.onstop = () => {
-              stream.getTracks().forEach((track) => track.stop());
-              resolve(new Blob(chunks, { type: recorder.mimeType }));
-            };
-            recorder.start();
-            window.setTimeout(() => recorder.stop(), 1800);
-          }),
-      )
-      .then((audio) => transcribe(audio, locale, key))
-      .then((result) => {
-        setTranscript(result.transcript);
-        if (result.matched?.value)
-          choose(
-            Object.keys(enumLabelMap).find((label) => apiEnum(label) === result.matched?.value) ||
-              result.matched.value,
-          );
-      })
-      .catch(() => setVoiceState("denied"))
-      .finally(() => setVoiceState("idle"));
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (controller.signal.aborted) return;
+      const recorder = new MediaRecorder(stream);
+      recorderRef.current = recorder;
+      const audio = await new Promise<Blob>((resolve, reject) => {
+        const chunks: Blob[] = [];
+        recorder.ondataavailable = (event) => chunks.push(event.data);
+        recorder.onstop = () => resolve(new Blob(chunks, { type: recorder.mimeType }));
+        recorder.onerror = () => reject(new Error("Recording failed"));
+        const stop = () => {
+          if (recorder.state === "recording") recorder.stop();
+        };
+        controller.signal.addEventListener("abort", stop, { once: true });
+        recorder.start();
+        setVoiceState("listening");
+        timer = window.setTimeout(stop, 14000);
+      });
+      stream.getTracks().forEach((track) => track.stop());
+      if (controller.signal.aborted) return;
+      setVoiceState("processing");
+      const result = await transcribe(audio, locale, key, controller.signal);
+      if (controller.signal.aborted) return;
+      setTranscript(result.transcript || "");
+      if (result.matched?.field === key)
+        choose(
+          Object.keys(enumLabelMap).find((label) => apiEnum(label) === result.matched?.value) ||
+            result.matched.value,
+        );
+      setVoiceState("idle");
+    } catch {
+      if (!controller.signal.aborted) setVoiceState("denied");
+    } finally {
+      window.clearTimeout(timer);
+      stream?.getTracks().forEach((track) => track.stop());
+      if (capture.current === controller) {
+        recorderRef.current = null;
+        capture.current = null;
+      }
+    }
   };
 
   const next = () => {
@@ -873,6 +900,8 @@ function QuestionFlow({
               <Icon name="speaker" />
             </button>
             <button
+              disabled={voiceState === "requesting" || voiceState === "processing"}
+              aria-pressed={voiceState === "listening"}
               aria-label={q.voice}
               className={voiceState === "listening" ? "is-listening" : ""}
               onClick={startVoice}

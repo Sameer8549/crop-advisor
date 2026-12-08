@@ -57,12 +57,21 @@ export function outlook(lat: number, lon: number, season: string) {
   );
 }
 
-export async function transcribe(audio: Blob, lang: string, expected_field: string) {
+export async function transcribe(
+  audio: Blob,
+  lang: string,
+  expected_field: string,
+  signal?: AbortSignal,
+) {
   const form = new FormData();
   form.append("audio", audio, "voice.webm");
   form.append("lang", lang);
   form.append("expected_field", expected_field);
-  const response = await fetch(`${API_URL}/voice/transcribe`, { method: "POST", body: form });
+  const response = await fetch(`${API_URL}/voice/transcribe`, {
+    method: "POST",
+    body: form,
+    signal,
+  });
   if (!response.ok) throw new Error(`Request failed (${response.status})`);
   return (await response.json()) as {
     transcript: string;

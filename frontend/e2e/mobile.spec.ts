@@ -77,6 +77,8 @@ for (const [width, height] of viewports)
         test(`matrix ${width}x${height} ${language.code} text-${size} contrast-${contrast}`, async ({
           page,
         }, info) => {
+          // Each journey audits and captures all 22 screens.
+          test.slow();
           const visited: string[] = [];
           const check = async (name: string, selector: string) =>
             test.step(name, async () => {

@@ -2281,10 +2281,11 @@ function SettingsScreen({
   onHow: () => void;
   onStates: () => void;
 }) {
+  const labels = (i18n[locale as keyof typeof i18n] ?? enI18n).settings;
   const language = languages.find((item) => item.locale === locale)?.label ?? "English";
   return (
     <section className="settings-screen screen">
-      <InnerHeader onBack={onBack} title="Settings" />
+      <InnerHeader onBack={onBack} title={labels.title} />
       <div className="settings-content">
         <section className="settings-group">
           <h2>{(i18n[locale as keyof typeof i18n] ?? enI18n).screenHeadings.access}</h2>
@@ -2293,26 +2294,26 @@ function SettingsScreen({
               <Icon name="language" />
             </span>
             <span>
-              <strong>Language</strong>
+              <strong>{labels.language}</strong>
               <small>{language}</small>
             </span>
             <Icon name="chevron" />
           </button>
           <BigSwitch
             checked={voiceOn}
-            detail="Show voice answers and listening controls"
-            label="Voice controls"
+            detail={labels.voiceDetail}
+            label={labels.voice}
             onChange={onVoice}
           />
           <div className="text-size-setting">
             <div>
-              <strong>Text size</strong>
-              <small>Changes the whole app</small>
+              <strong>{labels.size}</strong>
+              <small>{labels.sizeDetail}</small>
             </div>
             <div>
               {[0, 1, 2].map((size) => (
                 <button
-                  aria-label={`Text size ${size + 1}`}
+                  aria-label={`${labels.size} ${size + 1}`}
                   aria-pressed={textSize === size}
                   key={size}
                   onClick={() => onTextSize(size)}
@@ -2325,8 +2326,8 @@ function SettingsScreen({
           </div>
           <BigSwitch
             checked={highContrast}
-            detail="Stronger separation between fields and sheets"
-            label="High-contrast mode"
+            detail={labels.contrastDetail}
+            label={labels.contrast}
             onChange={onContrast}
           />
         </section>
@@ -2334,8 +2335,8 @@ function SettingsScreen({
           <h2>{(i18n[locale as keyof typeof i18n] ?? enI18n).screenHeadings.data}</h2>
           <BigSwitch
             checked={dataSaver}
-            detail="Use fewer animations and less network data"
-            label="Data saver"
+            detail={labels.saverDetail}
+            label={labels.saver}
             onChange={onDataSaver}
           />
           <button className="settings-link" onClick={onClear} type="button">
@@ -2343,8 +2344,8 @@ function SettingsScreen({
               <Icon name="trash" />
             </span>
             <span>
-              <strong>Clear my data</strong>
-              <small>Remove fields and check-ins from this phone</small>
+              <strong>{labels.clear}</strong>
+              <small>{labels.clearDetail}</small>
             </span>
             <Icon name="chevron" />
           </button>
@@ -2356,8 +2357,8 @@ function SettingsScreen({
               <Icon name="eye" />
             </span>
             <span>
-              <strong>How suggestions work</strong>
-              <small>Rules, model and your data</small>
+              <strong>{labels.how}</strong>
+              <small>{labels.howDetail}</small>
             </span>
             <Icon name="chevron" />
           </button>
@@ -2366,8 +2367,8 @@ function SettingsScreen({
               <Icon name="wifi" />
             </span>
             <span>
-              <strong>Connection and permissions</strong>
-              <small>See every system message</small>
+              <strong>{labels.connection}</strong>
+              <small>{labels.connectionDetail}</small>
             </span>
             <Icon name="chevron" />
           </button>

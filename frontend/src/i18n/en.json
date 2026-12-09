@@ -125,5 +125,23 @@
     "model": "With soil test values, a trained model can adjust scores for crops it knows.",
     "data": "The app uses your answers, approximate location for rainfall and optional soil test readings.",
     "guidance": "Weather, seed quality, pests and local practice affect results. Check important decisions with your KVK or agriculture officer."
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "voice": "Voice controls",
+    "voiceDetail": "Show voice answers and listening controls",
+    "size": "Text size",
+    "sizeDetail": "Changes the whole app",
+    "contrast": "High-contrast mode",
+    "contrastDetail": "Make text and controls easier to distinguish",
+    "saver": "Data saver",
+    "saverDetail": "Use fewer animations and less network data",
+    "clear": "Clear my data",
+    "clearDetail": "Remove fields and check-ins from this phone",
+    "how": "How suggestions work",
+    "howDetail": "Rules, model and your data",
+    "connection": "Connection and permissions",
+    "connectionDetail": "See every system message"
   }
 }

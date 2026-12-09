@@ -74,3 +74,4 @@ Executed check counts belong in `docs/TEST_RESULTS.md`. Implementation alone doe
 - Localized Settings and How it works section headings in all five languages. Body copy still needs translation. Added FAO sunflower water-demand evidence to docs/CROP_SOURCES.md. District rainfall and irrigation fit still need sources before scoring.
 - The four How it works explanations are localized in all five languages.
 - Settings labels, descriptions and text-size accessibility names are translated in all five locales.
+- Gemini completed-card live verification reran with backend/.env and returned HTTP 401. An accepted Gemini Developer API credential is required for positive live fallback verification.

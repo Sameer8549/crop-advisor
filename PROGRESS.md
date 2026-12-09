@@ -82,3 +82,4 @@ Executed check counts belong in `docs/TEST_RESULTS.md`. Implementation alone doe
 - Replaced Gemini with Groq Vision (GROQ_API_KEY). Sarvam remains primary and manual entry is the final fallback.
 - Verification regression pass: 159 non-live backend tests passed. Corrected invalid feature flag handling and updated the enabled-default expectation. All 41 frontend tests and lint passed after the fix.
 - Phase 1 static gate: zero findings. TypeScript, lint, build, 41 frontend tests and 36 ranking tests passed. Runtime localization remains to be verified.
+- Phase 2 BLOCKED: the existing catalog has no numeric thresholds or per-crop irrigation weights. Ranking all 11 needs source-backed calibration from seasonal rainfall and available irrigation to local crop suitability plus geographic scoping. Phases 3-5 are held by the sequential release gate.

@@ -2552,6 +2552,12 @@ function Home({
             <Icon name="chevron" size={22} />
           </button>
         </div>
+        <details className="home-guides">
+          <summary>{({"hi-IN":"खेत की मार्गदर्शिकाएँ","kn-IN":"ಹೊಲದ ಕೈಪಿಡಿಗಳು","ta-IN":"வயல் வழிகாட்டிகள்","te-IN":"పొలం మార్గదర్శకాలు"} as Record<string,string>)[locale] ?? "Field guides"}</summary>
+          <a href={locale === "en-IN" ? "https://mausam.imd.gov.in/imd_latest/contents/agromet/advisory/benglishmain.php" : "https://mausam.imd.gov.in/imd_latest/contents/agromet/advisory/blocalmain.php"}>IMD · District farm weather bulletin</a>
+          <a href="https://agritech.tnau.ac.in/agriculture/millets_miracle_research.html">TNAU · Sorghum, pearl millet and finger millet research</a>
+          <a href="https://www.icar-crida.res.in/CP-2012/statewiseplans/Karnataka%20%28Pdf%29/UAS%2C%20Dharward/KA9-Gadag%203.2.2011.pdf#page=14">ICAR–CRIDA · Gadag district crop plan (2011)</a>
+        </details>
       </div>
     </section>
   );

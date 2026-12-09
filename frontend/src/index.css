@@ -4540,3 +4540,4 @@ button {
   .app-shell:not(.data-saver):not(.high-contrast) .grain-row i { animation: grain-breeze 2s ease-in-out 2 alternate; }
 }
 .high-contrast .grain-row { visibility: hidden; }
+.home-guides { margin-block: 1.5rem; padding: 1rem; border: var(--border); border-radius: var(--radius-tile); } .home-guides summary, .home-guides a { padding-block: .75rem; min-height: 48px; line-height: 1.7; } .home-guides summary { cursor: pointer; font-weight: 700; } .home-guides a { display: block; overflow-wrap: anywhere; text-decoration: underline; }

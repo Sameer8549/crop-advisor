@@ -67,3 +67,4 @@ Executed check counts belong in `docs/TEST_RESULTS.md`. Implementation alone doe
 - Product implementation: localized field options and answer review, applied real seasonal rainfall to untouched answers, preserved farmer overrides, enabled offline scenario comparison, exclusion explanations, season memory and results forecasts by default. Stopped the matrix and skipped verification suites on request.
 - Seven-day rainfall planner now sums the returned daily precipitation values and displays the dates, daily labels, weekly total and recovery states in the selected language. Refreshed the local frontend bundle; verification suites were intentionally skipped.
 - Home now places Find my crop ahead of the forecast and shows animated grain along the field furrows, respecting reduced motion and data saver.
+- Field guides now link to IMD district advisories, TNAU millet research and the Gadag ICAR-CRIDA plan from Home.

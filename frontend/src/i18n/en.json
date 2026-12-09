@@ -149,5 +149,18 @@
     "closest": "Closest crops for the conditions you entered",
     "empty": "No crops match the selected season.",
     "changes": "Changes to consider"
+  },
+  "resultControls": {
+    "match": "match",
+    "listen": "Listen",
+    "listenResult": "Listen to result",
+    "save": "Save",
+    "saved": "Saved",
+    "saveResult": "Save result",
+    "share": "Share",
+    "shareResult": "Share result",
+    "compare": "Compare crops",
+    "results": "Crop results",
+    "show": "Show"
   }
 }

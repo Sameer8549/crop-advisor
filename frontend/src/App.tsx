@@ -1766,6 +1766,7 @@ function Results({
   coordinates?: { lat: number; lon: number } | null;
   onSave: (crop: CropResult) => void;
 }) {
+  const labels = (i18n[locale as keyof typeof i18n] ?? enI18n).resultControls;
   const selectedLanguage = languages.find((item) => item.locale === locale);
   const [active, setActive] = useState(0);
   const [whyOpen, setWhyOpen] = useState(false);
@@ -1810,10 +1811,12 @@ function Results({
       )}
       <div className="result-pattern" />
       <header className="result-topbar">
-        <span className="rank-pill">#{active + 1} match</span>
+        <span className="rank-pill">
+          #{active + 1} {labels.match}
+        </span>
         <div>
           <button
-            aria-label="Listen to result"
+            aria-label={labels.listenResult}
             className={speaking ? "is-speaking" : ""}
             onClick={() => {
               setSpeaking(true);
@@ -1826,10 +1829,10 @@ function Results({
             type="button"
           >
             <Icon name="speaker" />
-            <span>Listen</span>
+            <span>{labels.listen}</span>
           </button>
           <button
-            aria-label={saved ? "Saved" : "Save result"}
+            aria-label={saved ? labels.saved : labels.saveResult}
             className={saved ? "is-saved" : ""}
             onClick={() => {
               setSaved(!saved);
@@ -1838,11 +1841,11 @@ function Results({
             type="button"
           >
             <Icon name={saved ? "check" : "save"} />
-            <span>{saved ? "Saved" : "Save"}</span>
+            <span>{saved ? labels.saved : labels.save}</span>
           </button>
-          <button aria-label="Share result" onClick={() => setShareOpen(true)} type="button">
+          <button aria-label={labels.shareResult} onClick={() => setShareOpen(true)} type="button">
             <Icon name="share" />
-            <span>Share</span>
+            <span>{labels.share}</span>
           </button>
         </div>
       </header>
@@ -1871,12 +1874,12 @@ function Results({
 
       <div className="result-navigation">
         <button className="compare-button" onClick={() => setCompareOpen(true)} type="button">
-          Compare all 3
+          {labels.compare}
         </button>
-        <div className="crop-pager" aria-label="Crop results">
+        <div className="crop-pager" aria-label={labels.results}>
           {crops.map((item, index) => (
             <button
-              aria-label={`Show ${item.name}`}
+              aria-label={`${labels.show} ${item.name}`}
               aria-pressed={active === index}
               className={item.tone}
               key={item.name}

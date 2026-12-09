@@ -1003,19 +1003,23 @@ function QuestionFlow({
 }
 
 function ScanFlow({
+  locale,
   onBack,
   onCaptured,
   onManual,
   onImage,
 }: {
+  locale: Locale;
   onBack: () => void;
   onCaptured: () => void;
   onManual: () => void;
   onImage: (image: Blob) => Promise<void>;
 }) {
+  const c = (i18n[locale as keyof typeof i18n] ?? enI18n).card;
   const [capturing, setCapturing] = useState(false);
   const [cameraReady, setCameraReady] = useState(false);
   const [cameraError, setCameraError] = useState("");
+  const picker = useRef<HTMLInputElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const active = useRef(false);
@@ -1065,7 +1069,7 @@ function ScanFlow({
     } catch {
       streamRef.current?.getTracks().forEach((track) => track.stop());
       setCameraReady(false);
-      setCameraError("Camera or scan unavailable. Try again or enter values manually.");
+      setCameraError(c.error);
     } finally {
       setCapturing(false);
     }
@@ -1073,10 +1077,10 @@ function ScanFlow({
   return (
     <section className="scan-screen screen">
       <header className="scan-topbar">
-        <button aria-label="Back" onClick={onBack} type="button">
+        <button aria-label={questionCopy[locale].back} onClick={onBack} type="button">
           <Icon name="back" />
         </button>
-        <strong>Scan Soil Health Card</strong>
+        <strong>{copy[locale].scanCard}</strong>
         <span />
       </header>
       <div className="camera-stage">
@@ -1088,21 +1092,38 @@ function ScanFlow({
           <video ref={video} muted playsInline hidden={!cameraReady} className="live-card-camera" />
           {!cameraReady && <Icon name="camera" size={56} />}
         </div>
-        <p>Place the whole card inside the four corners. Keep it flat and avoid glare.</p>
+        <p>{c.frame}</p>
       </div>
       <div className="scan-actions">
         {cameraError && <p role="status">{cameraError}</p>}
         <PrimaryButton icon="camera" onClick={capture} disabled={capturing}>
-          {capturing
-            ? cameraReady
-              ? "Capturing…"
-              : "Working…"
-            : cameraReady
-              ? "Take photo"
-              : "Open camera"}
+          {capturing ? c.working : cameraReady ? c.take : c.open}
         </PrimaryButton>
-        <button onClick={onManual} type="button">
-          Enter values manually
+        <input
+          ref={picker}
+          hidden
+          type="file"
+          accept="image/jpeg,image/png"
+          onChange={async (event) => {
+            const file = event.currentTarget.files?.[0];
+            event.currentTarget.value = "";
+            if (!file) return;
+            setCapturing(true);
+            try {
+              await onImage(file);
+              if (active.current) onCaptured();
+            } catch {
+              if (active.current) setCameraError(c.error);
+            } finally {
+              if (active.current) setCapturing(false);
+            }
+          }}
+        />
+        <button type="button" disabled={capturing} onClick={() => picker.current?.click()}>
+          {c.upload}
+        </button>
+        <button disabled={capturing} onClick={onManual} type="button">
+          {c.manual}
         </button>
       </div>
     </section>
@@ -1112,14 +1133,17 @@ function ScanFlow({
 type SoilValues = { n: number; p: number; k: number; ph: number };
 
 function SoilCardReview({
+  locale,
   onBack,
   onDone,
   initialValues,
 }: {
+  locale: Locale;
   onBack: () => void;
   onDone: (values?: SoilValues) => void;
   initialValues?: Partial<SoilValues>;
 }) {
+  const c = (i18n[locale as keyof typeof i18n] ?? enI18n).card;
   const [values, setValues] = useState({
     pH: String(initialValues?.ph ?? ""),
     N: String(initialValues?.n ?? ""),
@@ -1134,11 +1158,10 @@ function SoilCardReview({
     if (
       readings.some((value) => !value.trim()) ||
       [ph, n, p, k].some((value) => !Number.isFinite(value) || value < 0) ||
-      ph > 14
+      ph < 3 ||
+      ph > 10
     ) {
-      setError(
-        "Enter all four readings. Nutrients must be nonnegative and pH must be between 0 and 14.",
-      );
+      setError(c.invalid);
       return;
     }
     onDone({ n, p, k, ph });
@@ -1146,20 +1169,18 @@ function SoilCardReview({
   return (
     <section className="soil-review-screen screen">
       <header className="scan-topbar">
-        <button aria-label="Back" onClick={onBack} type="button">
+        <button aria-label={questionCopy[locale].back} onClick={onBack} type="button">
           <Icon name="back" />
         </button>
-        <strong>Check the card values</strong>
+        <strong>{c.check}</strong>
         <span />
       </header>
       <div className="soil-review-copy">
         <span className="review-icon">
           <Icon name="check" />
         </span>
-        <h1>Review your soil readings</h1>
-        <p>
-          Check each reading against your card, or leave them blank to continue without a soil test.
-        </p>
+        <h1>{c.title}</h1>
+        <p>{c.note}</p>
       </div>
       <div className="nutrient-grid">
         {(Object.keys(values) as Array<keyof typeof values>).map((item) => (
@@ -1171,13 +1192,13 @@ function SoilCardReview({
               onChange={(event) => setValues({ ...values, [item]: event.target.value })}
               value={values[item]}
             />
-            <small>{item === "pH" ? "acidity" : "kg/ha"}</small>
+            <small>{item === "pH" ? c.acid : "kg/ha"}</small>
           </label>
         ))}
       </div>
       <div className="soil-review-action">
         {error && <p role="alert">{error}</p>}
-        <PrimaryButton onClick={confirm}>Looks right</PrimaryButton>
+        <PrimaryButton onClick={confirm}>{c.confirm}</PrimaryButton>
       </div>
     </section>
   );
@@ -2498,7 +2519,12 @@ function Home({
             {t.season}
           </div>
         </div>
-        <div className="header-furrows" aria-hidden="true"><div className="grain-row">{Array.from({ length: 7 }, (_, i) => <i key={i} />)}</div>
+        <div className="header-furrows" aria-hidden="true">
+          <div className="grain-row">
+            {Array.from({ length: 7 }, (_, i) => (
+              <i key={i} />
+            ))}
+          </div>
           <span />
           <span />
           <span />
@@ -2553,10 +2579,31 @@ function Home({
           </button>
         </div>
         <details className="home-guides">
-          <summary>{({"hi-IN":"खेत की मार्गदर्शिकाएँ","kn-IN":"ಹೊಲದ ಕೈಪಿಡಿಗಳು","ta-IN":"வயல் வழிகாட்டிகள்","te-IN":"పొలం మార్గదర్శకాలు"} as Record<string,string>)[locale] ?? "Field guides"}</summary>
-          <a href={locale === "en-IN" ? "https://mausam.imd.gov.in/imd_latest/contents/agromet/advisory/benglishmain.php" : "https://mausam.imd.gov.in/imd_latest/contents/agromet/advisory/blocalmain.php"}>IMD · District farm weather bulletin</a>
-          <a href="https://agritech.tnau.ac.in/agriculture/millets_miracle_research.html">TNAU · Sorghum, pearl millet and finger millet research</a>
-          <a href="https://www.icar-crida.res.in/CP-2012/statewiseplans/Karnataka%20%28Pdf%29/UAS%2C%20Dharward/KA9-Gadag%203.2.2011.pdf#page=14">ICAR–CRIDA · Gadag district crop plan (2011)</a>
+          <summary>
+            {(
+              {
+                "hi-IN": "खेत की मार्गदर्शिकाएँ",
+                "kn-IN": "ಹೊಲದ ಕೈಪಿಡಿಗಳು",
+                "ta-IN": "வயல் வழிகாட்டிகள்",
+                "te-IN": "పొలం మార్గదర్శకాలు",
+              } as Record<string, string>
+            )[locale] ?? "Field guides"}
+          </summary>
+          <a
+            href={
+              locale === "en-IN"
+                ? "https://mausam.imd.gov.in/imd_latest/contents/agromet/advisory/benglishmain.php"
+                : "https://mausam.imd.gov.in/imd_latest/contents/agromet/advisory/blocalmain.php"
+            }
+          >
+            IMD · District farm weather bulletin
+          </a>
+          <a href="https://agritech.tnau.ac.in/agriculture/millets_miracle_research.html">
+            TNAU · Sorghum, pearl millet and finger millet research
+          </a>
+          <a href="https://www.icar-crida.res.in/CP-2012/statewiseplans/Karnataka%20%28Pdf%29/UAS%2C%20Dharward/KA9-Gadag%203.2.2011.pdf#page=14">
+            ICAR–CRIDA · Gadag district crop plan (2011)
+          </a>
         </details>
       </div>
     </section>
@@ -2862,6 +2909,7 @@ export default function App() {
       )}
       {screen === "scan" && (
         <ScanFlow
+          locale={locale}
           onBack={() => setScreen("home")}
           onCaptured={() => setScreen("soil-review")}
           onManual={() => {
@@ -2872,12 +2920,13 @@ export default function App() {
             const parsed = await parseSoilCard(image).catch(() => undefined);
             setSoilDraft(parsed?.fallback ? undefined : parsed);
             if (!parsed || parsed.fallback)
-              showToast("Could not read the card. Enter the readings manually.", "cross");
+              showToast((i18n[locale as keyof typeof i18n] ?? enI18n).card.unread, "cross");
           }}
         />
       )}
       {screen === "soil-review" && (
         <SoilCardReview
+          locale={locale}
           initialValues={soilDraft}
           onBack={() => setScreen("scan")}
           onDone={(values) => {

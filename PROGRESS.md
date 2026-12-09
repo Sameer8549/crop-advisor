@@ -68,3 +68,4 @@ Executed check counts belong in `docs/TEST_RESULTS.md`. Implementation alone doe
 - Seven-day rainfall planner now sums the returned daily precipitation values and displays the dates, daily labels, weekly total and recovery states in the selected language. Refreshed the local frontend bundle; verification suites were intentionally skipped.
 - Home now places Find my crop ahead of the forecast and shows animated grain along the field furrows, respecting reduced motion and data saver.
 - Field guides now link to IMD district advisories, TNAU millet research and the Gadag ICAR-CRIDA plan from Home.
+- Localized camera, extraction fallback and soil value review in all five UI languages. Farmers can upload an existing JPEG or PNG. Manual review uses the same pH interval (3 to 10) as extraction.

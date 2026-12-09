@@ -89,5 +89,21 @@
     "wet": "Rain expected",
     "dry": "Dry",
     "note": "Forecast amounts can change. Check field conditions before sowing."
+  },
+  "card": {
+    "frame": "Place the whole card inside the frame. Keep it flat and avoid glare.",
+    "open": "Open camera",
+    "take": "Take photo",
+    "working": "Working…",
+    "manual": "Enter values manually",
+    "upload": "Select a card photo",
+    "error": "Camera or scan unavailable. Try again or enter values manually.",
+    "check": "Check the card values",
+    "title": "Review your soil readings",
+    "note": "Check each value against your card. Leave all fields blank to skip.",
+    "invalid": "Enter all four readings. Use nonnegative nutrients and a pH between 3 and 10.",
+    "confirm": "Looks right",
+    "acid": "Acidity",
+    "unread": "Could not read this card. Enter the readings manually."
   }
 }

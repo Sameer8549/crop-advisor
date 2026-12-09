@@ -1,3 +1,4 @@
+import { createContext, useContext } from "react";
 import { liveSpeech } from "./api/liveSpeech";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { startOfflineQueue, clearOfflineData, queueFieldSync } from "./api/offlineQueue";
@@ -153,6 +154,12 @@ const languages = languageCatalog
     contrast: (index % 3 === 1 ? "ink" : "white") as "ink" | "white",
     reviewed: language.reviewed,
   }));
+
+const ScreenLocale = createContext<Locale>("en-IN");
+function useScreenCopy() {
+  const locale = useContext(ScreenLocale);
+  return i18n[locale as keyof typeof i18n] ?? enI18n;
+}
 
 function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
   const attrs = {
@@ -416,13 +423,14 @@ function VoiceButton({
 }
 
 function Splash() {
+  const strings = useScreenCopy();
   return (
     <section className="splash screen" aria-label="Crop Advisor">
       <div className="splash-pattern" />
       <div className="splash-logo">
         <BrandMark size={122} />
         <h1>Crop Advisor</h1>
-        <p>Right crop. Right season.</p>
+        <p>{strings.screenCopy.slogan}</p>
       </div>
       <div className="growing-seedling">
         <Icon name="sprout" size={46} />
@@ -478,6 +486,7 @@ function LocationScreen({
   onContinue: (label: string, manual?: boolean) => void;
   onLocation: (lat: number, lon: number) => void;
 }) {
+  const strings = useScreenCopy();
   const t = copy[locale];
   const [sheetOpen, setSheetOpen] = useState(false);
   const [finding, setFinding] = useState(false);
@@ -536,7 +545,7 @@ function LocationScreen({
         <div className="sheet-backdrop" role="presentation">
           <div
             aria-modal="true"
-            aria-label="Location details"
+            aria-label={strings.screenCopy.locationDetails}
             className="bottom-sheet"
             role="dialog"
           >
@@ -708,12 +717,13 @@ function FieldArt({ step, answer }: { step: number; answer: string }) {
   );
 }
 
-function SoilTestSheet({ onClose }: { onClose: () => void }) {
+function SoilTestSheet({ locale, onClose }: { locale: Locale; onClose: () => void }) {
+  const labels = (i18n[locale as keyof typeof i18n] ?? enI18n).soilHelp;
   return (
     <div className="sheet-backdrop soil-test-backdrop">
       <div
         aria-modal="true"
-        aria-label="Soil colour and squeeze test"
+        aria-label={labels.dialog}
         className="bottom-sheet soil-test-sheet"
         role="dialog"
       >
@@ -723,9 +733,9 @@ function SoilTestSheet({ onClose }: { onClose: () => void }) {
             <span className="sheet-icon">
               <Icon name="field" size={26} />
             </span>
-            <h2>Three quick soil checks</h2>
+            <h2>{labels.title}</h2>
           </div>
-          <button aria-label="Close" onClick={onClose} type="button">
+          <button aria-label={copy[locale].close} onClick={onClose} type="button">
             <Icon name="close" />
           </button>
         </div>
@@ -738,8 +748,8 @@ function SoilTestSheet({ onClose }: { onClose: () => void }) {
               <i />
             </div>
             <div>
-              <strong>Look at the colour</strong>
-              <p>Check dry soil in daylight: black, red, pale brown or grey.</p>
+              <strong>{labels.colour}</strong>
+              <p>{labels.colourDetail}</p>
             </div>
           </article>
           <article>
@@ -748,8 +758,8 @@ function SoilTestSheet({ onClose }: { onClose: () => void }) {
               <span />
             </div>
             <div>
-              <strong>Add water and squeeze</strong>
-              <p>Use a handful. Does it hold together or fall apart?</p>
+              <strong>{labels.squeeze}</strong>
+              <p>{labels.squeezeDetail}</p>
             </div>
           </article>
           <article>
@@ -758,12 +768,12 @@ function SoilTestSheet({ onClose }: { onClose: () => void }) {
               <span />
             </div>
             <div>
-              <strong>Roll a short ribbon</strong>
-              <p>A smooth long ribbon means more clay; gritty soil means sand.</p>
+              <strong>{labels.ribbon}</strong>
+              <p>{labels.ribbonDetail}</p>
             </div>
           </article>
         </div>
-        <PrimaryButton onClick={onClose}>Choose my closest match</PrimaryButton>
+        <PrimaryButton onClick={onClose}>{labels.choose}</PrimaryButton>
       </div>
     </div>
   );
@@ -995,7 +1005,8 @@ function QuestionFlow({
         </div>
         {step === 0 && (
           <button className="not-sure-button" onClick={() => setSoilHelp(true)} type="button">
-            Not sure? Try the colour and squeeze test <Icon name="chevron" size={18} />
+            {(i18n[locale as keyof typeof i18n] ?? enI18n).soilHelp.prompt}{" "}
+            <Icon name="chevron" size={18} />
           </button>
         )}
         <div className="question-primary">
@@ -1008,7 +1019,7 @@ function QuestionFlow({
           </PrimaryButton>
         </div>
       </div>
-      {soilHelp && <SoilTestSheet onClose={() => setSoilHelp(false)} />}
+      {soilHelp && <SoilTestSheet locale={locale} onClose={() => setSoilHelp(false)} />}
     </section>
   );
 }
@@ -1450,6 +1461,7 @@ function WhySheet({
   onToggle: () => void;
   children?: ReactNode;
 }) {
+  const strings = useScreenCopy();
   const months = [
     "Jan",
     "Feb",
@@ -1479,7 +1491,7 @@ function WhySheet({
       <button aria-expanded={open} className="why-handle" onClick={onToggle} type="button">
         <span />
         <div>
-          <strong>Why this crop</strong>
+          <strong>{strings.screenCopy.why}</strong>
           <small>{open ? "Swipe down to close" : "Pull up for your field reasons"}</small>
         </div>
         <Icon name={open ? "close" : "chevron"} />
@@ -1497,13 +1509,13 @@ function WhySheet({
         <div className="watch-block">
           <Icon name="alert" />
           <div>
-            <strong>Watch out for</strong>
+            <strong>{strings.screenCopy.caution}</strong>
             <p>{crop.warning}</p>
           </div>
         </div>
         <div className="sowing-timeline">
           <div>
-            <strong>Sowing window</strong>
+            <strong>{strings.screenCopy.sow}</strong>
             <span>{crop.facts[0].value}</span>
           </div>
           <div className="month-track">
@@ -1518,13 +1530,13 @@ function WhySheet({
           </div>
         </div>
         <div className="expert-block">
-          <h3>Ask an expert</h3>
+          <h3>{strings.screenCopy.expert}</h3>
           <a href="tel:18001801551">
             <span>
               <Icon name="phone" />
             </span>
             <div>
-              <strong>Kisan Call Centre</strong>
+              <strong>{strings.screenCopy.call}</strong>
               <small>1800-180-1551 · Verify before launch</small>
             </div>
             <Icon name="chevron" />
@@ -1543,8 +1555,8 @@ function WhySheet({
               <Icon name="location" />
             </span>
             <div>
-              <strong>Find a Krishi Vigyan Kendra</strong>
-              <small>Find the nearest centre</small>
+              <strong>{strings.screenCopy.kvk}</strong>
+              <small>{strings.screenCopy.nearest}</small>
             </div>
             <Icon name="chevron" />
           </button>
@@ -1555,6 +1567,7 @@ function WhySheet({
 }
 
 function CompareSheet({ onClose, crops }: { onClose: () => void; crops: CropResult[] }) {
+  const strings = useScreenCopy();
   const rows: Array<{ label: string; key: keyof CropResult; best: number[] }> = [
     { label: "Fit", key: "fit", best: [0] },
     { label: "Water", key: "water", best: [0, 1] },
@@ -1565,7 +1578,7 @@ function CompareSheet({ onClose, crops }: { onClose: () => void; crops: CropResu
     <div className="sheet-backdrop result-backdrop">
       <div
         aria-modal="true"
-        aria-label="Compare crops"
+        aria-label={strings.screenCopy.compare}
         className="bottom-sheet compare-sheet"
         role="dialog"
       >
@@ -1577,11 +1590,16 @@ function CompareSheet({ onClose, crops }: { onClose: () => void; crops: CropResu
             </span>
             <h2>Compare your top 3</h2>
           </div>
-          <button aria-label="Close" onClick={onClose} type="button">
+          <button aria-label={strings.copy.close} onClick={onClose} type="button">
             <Icon name="close" />
           </button>
         </div>
-        <div className="compare-table" role="region" aria-label="Crop comparison" tabIndex={0}>
+        <div
+          className="compare-table"
+          role="region"
+          aria-label={strings.screenCopy.comparison}
+          tabIndex={0}
+        >
           <div className="compare-head">
             <span />
             {crops.map((crop) => (
@@ -1596,7 +1614,7 @@ function CompareSheet({ onClose, crops }: { onClose: () => void; crops: CropResu
               {crops.map((crop, index) => (
                 <span key={crop.name}>
                   {String(crop[row.key])}
-                  {row.best.includes(index) && <b>Best</b>}
+                  {row.best.includes(index) && <b>{strings.screenCopy.best}</b>}
                 </span>
               ))}
             </div>
@@ -1616,6 +1634,7 @@ function ShareSheet({
   answers: Answers;
   onClose: () => void;
 }) {
+  const strings = useScreenCopy();
   const send = async () => {
     const message = `${crop.name}: ${crop.fit}. ${answers.soil} · ${answers.season} · ${answers.rain} rain · ${answers.water}. Crop Advisor · TODO-VERIFY: confirm crop suitability with a local agriculture expert.`;
     const canvas = document.createElement("canvas");
@@ -1664,7 +1683,7 @@ function ShareSheet({
     <div className="sheet-backdrop result-backdrop">
       <div
         aria-modal="true"
-        aria-label="Share crop result"
+        aria-label={strings.screenCopy.share}
         className="bottom-sheet share-sheet"
         role="dialog"
       >
@@ -1674,16 +1693,16 @@ function ShareSheet({
             <span className="sheet-icon">
               <Icon name="share" />
             </span>
-            <h2>Share your crop match</h2>
+            <h2>{strings.screenCopy.shareTitle}</h2>
           </div>
-          <button aria-label="Close" onClick={onClose} type="button">
+          <button aria-label={strings.copy.close} onClick={onClose} type="button">
             <Icon name="close" />
           </button>
         </div>
         <div className={`share-card ${crop.tone}`}>
           <Logo />
           <div>
-            <span>My best crop match</span>
+            <span>{strings.screenCopy.bestMatch}</span>
             <h3>{crop.name}</h3>
             <strong>{crop.fit}</strong>
           </div>
@@ -1693,7 +1712,7 @@ function ShareSheet({
           </p>
         </div>
         <PrimaryButton icon="share" onClick={send}>
-          Send on WhatsApp
+          {strings.screenCopy.whatsapp}
         </PrimaryButton>
       </div>
     </div>
@@ -1766,6 +1785,7 @@ function Results({
   coordinates?: { lat: number; lon: number } | null;
   onSave: (crop: CropResult) => void;
 }) {
+  const strings = useScreenCopy();
   const labels = (i18n[locale as keyof typeof i18n] ?? enI18n).resultControls;
   const selectedLanguage = languages.find((item) => item.locale === locale);
   const [active, setActive] = useState(0);
@@ -1783,7 +1803,7 @@ function Results({
       <>
         <NoStrongMatch locale={locale} crops={crops} improve={improve} />
         {farmerFeatureFlags.whatIf && <WhatIf answers={answers} locale={locale} />}
-        {farmerFeatureFlags.otherCrops && <OtherCrops excluded={excluded} />}
+        {farmerFeatureFlags.otherCrops && <OtherCrops locale={locale} excluded={excluded} />}
       </>
     );
 
@@ -1805,9 +1825,7 @@ function Results({
       onTouchStart={(event) => setTouchStart(event.touches[0].clientX)}
     >
       {!selectedLanguage?.reviewed && (
-        <p className="machine-translation-warning">
-          Machine translated, please double check with an expert
-        </p>
+        <p className="machine-translation-warning">{strings.notice}</p>
       )}
       <div className="result-pattern" />
       <header className="result-topbar">
@@ -1904,7 +1922,7 @@ function Results({
           enabled={farmerFeatureFlags.sowingForecast}
         />
         {farmerFeatureFlags.whatIf && <WhatIf answers={answers} locale={locale} />}
-        {farmerFeatureFlags.otherCrops && <OtherCrops excluded={excluded} />}
+        {farmerFeatureFlags.otherCrops && <OtherCrops locale={locale} excluded={excluded} />}
       </WhySheet>
       {compareOpen && <CompareSheet crops={crops} onClose={() => setCompareOpen(false)} />}
       {shareOpen && (
@@ -1934,9 +1952,10 @@ function InnerHeader({
   onBack: () => void;
   action?: ReactNode;
 }) {
+  const strings = useScreenCopy();
   return (
     <header className="inner-header">
-      <button aria-label="Back" onClick={onBack} type="button">
+      <button aria-label={strings.questions.back} onClick={onBack} type="button">
         <Icon name="back" />
       </button>
       <strong>{title}</strong>
@@ -1957,6 +1976,7 @@ function StickerToast({ message, kind }: { message: string; kind: "tick" | "cros
 }
 
 function ActionLoading({ label }: { label: string }) {
+  const strings = useScreenCopy();
   return (
     <div className="action-loading" role="status">
       <div className="loading-field">
@@ -1977,12 +1997,13 @@ function ActionLoading({ label }: { label: string }) {
         </span>
       </div>
       <strong>{label}</strong>
-      <small>Your work is safe on this phone.</small>
+      <small>{strings.screenCopy.safe}</small>
     </div>
   );
 }
 
 function EmptyFields({ onAdd }: { onAdd: () => void }) {
+  const strings = useScreenCopy();
   return (
     <div className="fields-empty">
       <div className="empty-field-art">
@@ -1992,44 +2013,52 @@ function EmptyFields({ onAdd }: { onAdd: () => void }) {
         <i />
         <i />
       </div>
-      <h1>Your fields can live here</h1>
-      <p>Save a plot to reopen its crop match, remember the season and check in after harvest.</p>
-      <PrimaryButton onClick={onAdd}>Add my first field</PrimaryButton>
+      <h1>{strings.screenCopy.empty}</h1>
+      <p>{strings.screenCopy.emptyDetail}</p>
+      <PrimaryButton onClick={onAdd}>{strings.screenCopy.first}</PrimaryButton>
     </div>
   );
 }
 
 function MyFields({
+  locale,
   fields,
   onBack,
   onAdd,
   onCheckIn,
 }: {
+  locale: Locale;
   fields: SavedField[];
   onBack: () => void;
   onAdd: () => void;
   onCheckIn: (field: SavedField) => void;
 }) {
+  const strings = useScreenCopy();
   return (
     <section className="my-fields-screen screen">
       <InnerHeader
         action={
           fields.length ? (
-            <button aria-label="Add field" className="header-add" onClick={onAdd} type="button">
+            <button
+              aria-label={strings.screenCopy.add}
+              className="header-add"
+              onClick={onAdd}
+              type="button"
+            >
               +
             </button>
           ) : undefined
         }
         onBack={onBack}
-        title="My fields"
+        title={strings.copy.myFields}
       />
       {fields.length === 0 ? (
         <EmptyFields onAdd={onAdd} />
       ) : (
         <div className="fields-content">
           <div className="fields-heading">
-            <h1>Saved on this phone</h1>
-            <p>Your saved fields remain available offline.</p>
+            <h1>{strings.screenCopy.saved}</h1>
+            <p>{strings.screenCopy.offline}</p>
           </div>
           <div className="field-card-list">
             {fields.map((field) => (
@@ -2042,12 +2071,16 @@ function MyFields({
                 </div>
                 <h2>{field.name}</h2>
                 <div className="field-last-result">
-                  <span>Last result</span>
+                  <span>{strings.screenCopy.last}</span>
                   <strong>{field.result}</strong>
                   <small>{field.date}</small>
                 </div>
                 {farmerFeatureFlags.seasonMemory && (
-                  <SeasonMemory record={field.seasonRecord} checkIn={field.checkIn} />
+                  <SeasonMemory
+                    locale={locale}
+                    record={field.seasonRecord}
+                    checkIn={field.checkIn}
+                  />
                 )}
                 {field.checkIn && (
                   <div className="check-in-saved">
@@ -2055,7 +2088,7 @@ function MyFields({
                   </div>
                 )}
                 <button onClick={() => onCheckIn(field)} type="button">
-                  Season check-in <Icon name="chevron" size={19} />
+                  {strings.screenCopy.checkin} <Icon name="chevron" size={19} />
                 </button>
               </article>
             ))}
@@ -2079,6 +2112,7 @@ function SeasonCheckIn({
   onSaved: () => void;
   onFeedback: (outcome: "great" | "okay" | "bad") => void;
 }) {
+  const strings = useScreenCopy();
   const [answer, setAnswer] = useState(field.checkIn?.answer ?? "");
   const [note, setNote] = useState(field.checkIn?.note ?? "");
   const [thanks, setThanks] = useState(false);
@@ -2094,9 +2128,9 @@ function SeasonCheckIn({
         <div className="thanks-sprout">
           <Icon name="sprout" size={86} />
         </div>
-        <h1>Thank you</h1>
-        <p>Your season check-in is saved on this phone. It will help you remember what worked.</p>
-        <PrimaryButton onClick={onSaved}>Back to my fields</PrimaryButton>
+        <h1>{strings.screenCopy.thanks}</h1>
+        <p>{strings.screenCopy.thanksDetail}</p>
+        <PrimaryButton onClick={onSaved}>{strings.screenCopy.fieldsBack}</PrimaryButton>
       </section>
     );
   }
@@ -2105,8 +2139,8 @@ function SeasonCheckIn({
     <section className="check-in-screen screen">
       <InnerHeader onBack={onBack} title={field.name} />
       <div className="check-in-copy">
-        <span>Season check-in</span>
-        <h1>Did you grow this? How did it go?</h1>
+        <span>{strings.screenCopy.checkin}</span>
+        <h1>{strings.screenCopy.checkinTitle}</h1>
         <p>
           {field.result} · {field.date}
         </p>
@@ -2153,7 +2187,7 @@ function SeasonCheckIn({
             setThanks(true);
           }}
         >
-          Save
+          {strings.resultControls.save}
         </PrimaryButton>
       </div>
     </section>
@@ -2161,31 +2195,28 @@ function SeasonCheckIn({
 }
 
 function HowItWorks({ locale, onBack }: { locale: Locale; onBack: () => void }) {
+  const strings = useScreenCopy();
   const selectedLanguage = languages.find((item) => item.locale === locale);
   return (
     <section className="how-screen screen">
-      <InnerHeader onBack={onBack} title="How it works" />
+      <InnerHeader onBack={onBack} title={strings.screenCopy.how} />
       {!selectedLanguage?.reviewed && (
-        <p className="machine-translation-warning">
-          Machine translated, please double check with an expert
-        </p>
+        <p className="machine-translation-warning">{strings.notice}</p>
       )}
       <div className="how-hero">
         <span className="hero-kicker">
-          <Icon name="sprout" size={18} /> Clear guidance, not guesswork
+          <Icon name="sprout" size={18} />
+          {strings.screenCopy.guidance}
         </span>
         <h1>{(i18n[locale as keyof typeof i18n] ?? enI18n).screenHeadings.intro}</h1>
-        <p>
-          Crop Advisor combines well-tested farming rules with a small trained model to rank crops
-          for your conditions.
-        </p>
+        <p>{strings.screenCopy.guidanceDetail}</p>
       </div>
       <div className="folk-diagram">
         <div>
           <span>
             <Icon name="field" />
           </span>
-          <strong>Your field</strong>
+          <strong>{strings.screenCopy.field}</strong>
           <small>Soil · season · rain · water</small>
         </div>
         <i>
@@ -2196,7 +2227,7 @@ function HowItWorks({ locale, onBack }: { locale: Locale; onBack: () => void }) 
             <Icon name="gear" />
           </span>
           <strong>Rules + model</strong>
-          <small>Checked combinations</small>
+          <small>{strings.screenCopy.combinations}</small>
         </div>
         <i>
           <Icon name="arrow" />
@@ -2205,8 +2236,8 @@ function HowItWorks({ locale, onBack }: { locale: Locale; onBack: () => void }) 
           <span>
             <Icon name="sprout" />
           </span>
-          <strong>Three crops</strong>
-          <small>Ranked with reasons</small>
+          <strong>{strings.screenCopy.three}</strong>
+          <small>{strings.screenCopy.ranked}</small>
         </div>
       </div>
       <div className="how-sections">
@@ -2408,6 +2439,7 @@ function SystemStates({
   onOpenQuestions: () => void;
   onOpenSoilReview: () => void;
 }) {
+  const strings = useScreenCopy();
   const [installOpen, setInstallOpen] = useState(false);
   const [online, setOnline] = useState(navigator.onLine);
   useEffect(() => {
@@ -2429,9 +2461,9 @@ function SystemStates({
 
   return (
     <section className="states-screen screen">
-      <InnerHeader onBack={onBack} title="System messages" />
+      <InnerHeader onBack={onBack} title={strings.screenCopy.messages} />
       <div className="states-intro">
-        <h1>Connection and permissions</h1>
+        <h1>{strings.settings.connection}</h1>
         <p role="status">
           {online
             ? "This device is online."
@@ -2449,7 +2481,7 @@ function SystemStates({
         <div className="sheet-backdrop">
           <div
             aria-modal="true"
-            aria-label="Install Crop Advisor"
+            aria-label={strings.screenCopy.install}
             className="bottom-sheet install-sheet"
             role="dialog"
           >
@@ -2459,24 +2491,33 @@ function SystemStates({
                 <span className="sheet-icon">
                   <Icon name="download" />
                 </span>
-                <h2>Install Crop Advisor</h2>
+                <h2>{strings.screenCopy.install}</h2>
               </div>
-              <button aria-label="Close" onClick={() => setInstallOpen(false)} type="button">
+              <button
+                aria-label={strings.copy.close}
+                onClick={() => setInstallOpen(false)}
+                type="button"
+              >
                 <Icon name="close" />
               </button>
             </div>
             <div className="install-steps">
               <p>
-                <span>1</span>Open your browser menu.
+                <span>1</span>
+                {strings.screenCopy.menu}
               </p>
               <p>
-                <span>2</span>Tap “Add to Home screen” or “Install app”.
+                <span>2</span>
+                {strings.screenCopy.addHome}
               </p>
               <p>
-                <span>3</span>Open Crop Advisor from the new icon.
+                <span>3</span>
+                {strings.screenCopy.launch}
               </p>
             </div>
-            <PrimaryButton onClick={() => setInstallOpen(false)}>Got it</PrimaryButton>
+            <PrimaryButton onClick={() => setInstallOpen(false)}>
+              {strings.screenCopy.understood}
+            </PrimaryButton>
           </div>
         </div>
       )}
@@ -2507,6 +2548,7 @@ function Home({
   onFields: () => void;
   onSettings: () => void;
 }) {
+  const strings = useScreenCopy();
   const t = copy[locale];
 
   return (
@@ -2524,7 +2566,7 @@ function Home({
               <Icon name="language" size={18} />
               <span>{languageLabel}</span>
             </button>
-            <button aria-label="Settings" onClick={onSettings} type="button">
+            <button aria-label={strings.settings.title} onClick={onSettings} type="button">
               <Icon name="gear" size={20} />
             </button>
           </div>
@@ -2828,236 +2870,239 @@ export default function App() {
   };
 
   return (
-    <main
-      lang={locale}
-      className={`app-shell script-indic text-size-${textSize} ${highContrast ? "high-contrast" : ""} ${dataSaver ? "data-saver" : ""} ${voiceOn ? "" : "voice-off"}`}
-    >
-      {screen === "splash" && <Splash />}
-      {screen === "language" && <LanguagePicker locale={locale} onChoose={chooseLanguage} />}
-      {screen === "location" && (
-        <LocationScreen
-          locale={locale}
-          onContinue={(label, manual) => {
-            setLocationLabel(label);
-            if (manual) {
-              setCoordinates(null);
-              setRainBand(null);
-            }
-            setScreen("home");
-          }}
-          onLocation={(lat, lon) => {
-            setCoordinates({ lat, lon });
-          }}
-        />
-      )}
-      {screen === "home" && (
-        <Home
-          coordinates={coordinates}
-          locationLabel={locationLabel}
-          rainBand={rainBand}
-          languageLabel={languageLabel}
-          locale={locale}
-          onLanguage={() => setScreen("language")}
-          onFields={() => setScreen("fields")}
-          onQuestions={() => {
-            setQuestionStart(0);
-            setScreen("questions");
-          }}
-          onScan={() => setScreen("scan")}
-          onSettings={() => setScreen("settings")}
-        />
-      )}
-      {screen === "questions" && (
-        <QuestionFlow
-          rainFromOutlook={Boolean(rainBand) && !manualRain.current}
-          onRainChoice={() => {
-            manualRain.current = true;
-          }}
-          answers={answers}
-          locale={locale}
-          onBack={() => setScreen("home")}
-          onReview={() => setScreen("review")}
-          onSpeak={(text, language, done) => {
-            void speak(text, language)
-              .then((blob) => {
-                const url = URL.createObjectURL(blob);
-                const audio = new Audio(url);
-                audio.onended = () => {
-                  URL.revokeObjectURL(url);
-                  done();
-                };
-                return audio.play().catch((error) => {
-                  URL.revokeObjectURL(url);
-                  throw error;
+    <ScreenLocale.Provider value={locale}>
+      <main
+        lang={locale}
+        className={`app-shell script-indic text-size-${textSize} ${highContrast ? "high-contrast" : ""} ${dataSaver ? "data-saver" : ""} ${voiceOn ? "" : "voice-off"}`}
+      >
+        {screen === "splash" && <Splash />}
+        {screen === "language" && <LanguagePicker locale={locale} onChoose={chooseLanguage} />}
+        {screen === "location" && (
+          <LocationScreen
+            locale={locale}
+            onContinue={(label, manual) => {
+              setLocationLabel(label);
+              if (manual) {
+                setCoordinates(null);
+                setRainBand(null);
+              }
+              setScreen("home");
+            }}
+            onLocation={(lat, lon) => {
+              setCoordinates({ lat, lon });
+            }}
+          />
+        )}
+        {screen === "home" && (
+          <Home
+            coordinates={coordinates}
+            locationLabel={locationLabel}
+            rainBand={rainBand}
+            languageLabel={languageLabel}
+            locale={locale}
+            onLanguage={() => setScreen("language")}
+            onFields={() => setScreen("fields")}
+            onQuestions={() => {
+              setQuestionStart(0);
+              setScreen("questions");
+            }}
+            onScan={() => setScreen("scan")}
+            onSettings={() => setScreen("settings")}
+          />
+        )}
+        {screen === "questions" && (
+          <QuestionFlow
+            rainFromOutlook={Boolean(rainBand) && !manualRain.current}
+            onRainChoice={() => {
+              manualRain.current = true;
+            }}
+            answers={answers}
+            locale={locale}
+            onBack={() => setScreen("home")}
+            onReview={() => setScreen("review")}
+            onSpeak={(text, language, done) => {
+              void speak(text, language)
+                .then((blob) => {
+                  const url = URL.createObjectURL(blob);
+                  const audio = new Audio(url);
+                  audio.onended = () => {
+                    URL.revokeObjectURL(url);
+                    done();
+                  };
+                  return audio.play().catch((error) => {
+                    URL.revokeObjectURL(url);
+                    throw error;
+                  });
+                })
+                .catch(() => speakText(text, language, done));
+            }}
+            setAnswers={setAnswers}
+            startStep={questionStart}
+          />
+        )}
+        {screen === "review" && (
+          <AnswerReview
+            locale={locale}
+            answers={answers}
+            onBack={() => {
+              setQuestionStart(3);
+              setScreen("questions");
+            }}
+            onEdit={(step) => {
+              setQuestionStart(step);
+              setScreen("questions");
+            }}
+            onSubmit={() => setScreen("analysing")}
+          />
+        )}
+        {screen === "analysing" && <Analysing locale={locale} />}
+        {screen === "results" && (
+          <Results
+            answers={answers}
+            coordinates={coordinates}
+            crops={cropResults}
+            excluded={excluded}
+            improve={improve}
+            locale={locale}
+            noStrongMatch={noStrongMatch}
+            onSave={addField}
+          />
+        )}
+        {screen === "scan" && (
+          <ScanFlow
+            locale={locale}
+            onBack={() => setScreen("home")}
+            onCaptured={() => setScreen("soil-review")}
+            onManual={() => {
+              setSoilDraft(soilCard);
+              setScreen("soil-review");
+            }}
+            onImage={async (image) => {
+              const parsed = await parseSoilCard(image).catch(() => undefined);
+              setSoilDraft(parsed?.fallback ? undefined : parsed);
+              if (!parsed || parsed.fallback)
+                showToast((i18n[locale as keyof typeof i18n] ?? enI18n).card.unread, "cross");
+            }}
+          />
+        )}
+        {screen === "soil-review" && (
+          <SoilCardReview
+            locale={locale}
+            initialValues={soilDraft}
+            onBack={() => setScreen("scan")}
+            onDone={(values) => {
+              setSoilCard(values);
+              setScreen("home");
+            }}
+          />
+        )}
+        {screen === "fields" && (
+          <MyFields
+            locale={locale}
+            fields={fields}
+            onAdd={() => addField()}
+            onBack={() => setScreen("home")}
+            onCheckIn={(field) => {
+              setActiveField(field);
+              setScreen("check-in");
+            }}
+          />
+        )}
+        {screen === "check-in" && activeField && (
+          <SeasonCheckIn
+            field={activeField}
+            onBack={() => setScreen("fields")}
+            onSubmit={(answer, note) => {
+              setFields((current) =>
+                current.map((field) =>
+                  field.id === activeField.id
+                    ? {
+                        ...field,
+                        checkIn: { answer, note, date: new Date().toLocaleDateString("en-IN") },
+                      }
+                    : field,
+                ),
+              );
+              showToast("Saved");
+            }}
+            onFeedback={(outcome) => {
+              void submitFeedback({
+                anon_id: crypto.randomUUID(),
+                crop_id: activeField.result.split(" · ")[0] || "unknown",
+                outcome,
+              })
+                .then((result) => {
+                  if (result.queued) showToast("Feedback will send when online");
+                })
+                .catch(() => showToast("Feedback could not be saved", "cross"));
+            }}
+            onSaved={() => {
+              setScreen("fields");
+            }}
+          />
+        )}
+        {screen === "settings" && (
+          <SettingsScreen
+            dataSaver={dataSaver}
+            highContrast={highContrast}
+            locale={locale}
+            onBack={() => setScreen("home")}
+            onClear={() => {
+              setBusy("Clearing saved data…");
+              void clearOfflineData()
+                .then(() => {
+                  setFields([]);
+                  localStorage.removeItem("crop-advisor-anon-id");
+                  setBusy("");
+                  showToast("Cleared");
+                })
+                .catch(() => {
+                  setBusy("");
+                  showToast("Could not clear offline storage", "cross");
                 });
-              })
-              .catch(() => speakText(text, language, done));
-          }}
-          setAnswers={setAnswers}
-          startStep={questionStart}
-        />
-      )}
-      {screen === "review" && (
-        <AnswerReview
-          locale={locale}
-          answers={answers}
-          onBack={() => {
-            setQuestionStart(3);
-            setScreen("questions");
-          }}
-          onEdit={(step) => {
-            setQuestionStart(step);
-            setScreen("questions");
-          }}
-          onSubmit={() => setScreen("analysing")}
-        />
-      )}
-      {screen === "analysing" && <Analysing locale={locale} />}
-      {screen === "results" && (
-        <Results
-          answers={answers}
-          coordinates={coordinates}
-          crops={cropResults}
-          excluded={excluded}
-          improve={improve}
-          locale={locale}
-          noStrongMatch={noStrongMatch}
-          onSave={addField}
-        />
-      )}
-      {screen === "scan" && (
-        <ScanFlow
-          locale={locale}
-          onBack={() => setScreen("home")}
-          onCaptured={() => setScreen("soil-review")}
-          onManual={() => {
-            setSoilDraft(soilCard);
-            setScreen("soil-review");
-          }}
-          onImage={async (image) => {
-            const parsed = await parseSoilCard(image).catch(() => undefined);
-            setSoilDraft(parsed?.fallback ? undefined : parsed);
-            if (!parsed || parsed.fallback)
-              showToast((i18n[locale as keyof typeof i18n] ?? enI18n).card.unread, "cross");
-          }}
-        />
-      )}
-      {screen === "soil-review" && (
-        <SoilCardReview
-          locale={locale}
-          initialValues={soilDraft}
-          onBack={() => setScreen("scan")}
-          onDone={(values) => {
-            setSoilCard(values);
-            setScreen("home");
-          }}
-        />
-      )}
-      {screen === "fields" && (
-        <MyFields
-          fields={fields}
-          onAdd={() => addField()}
-          onBack={() => setScreen("home")}
-          onCheckIn={(field) => {
-            setActiveField(field);
-            setScreen("check-in");
-          }}
-        />
-      )}
-      {screen === "check-in" && activeField && (
-        <SeasonCheckIn
-          field={activeField}
-          onBack={() => setScreen("fields")}
-          onSubmit={(answer, note) => {
-            setFields((current) =>
-              current.map((field) =>
-                field.id === activeField.id
-                  ? {
-                      ...field,
-                      checkIn: { answer, note, date: new Date().toLocaleDateString("en-IN") },
-                    }
-                  : field,
-              ),
-            );
-            showToast("Saved");
-          }}
-          onFeedback={(outcome) => {
-            void submitFeedback({
-              anon_id: crypto.randomUUID(),
-              crop_id: activeField.result.split(" · ")[0] || "unknown",
-              outcome,
-            })
-              .then((result) => {
-                if (result.queued) showToast("Feedback will send when online");
-              })
-              .catch(() => showToast("Feedback could not be saved", "cross"));
-          }}
-          onSaved={() => {
-            setScreen("fields");
-          }}
-        />
-      )}
-      {screen === "settings" && (
-        <SettingsScreen
-          dataSaver={dataSaver}
-          highContrast={highContrast}
-          locale={locale}
-          onBack={() => setScreen("home")}
-          onClear={() => {
-            setBusy("Clearing saved data…");
-            void clearOfflineData()
-              .then(() => {
-                setFields([]);
-                localStorage.removeItem("crop-advisor-anon-id");
-                setBusy("");
-                showToast("Cleared");
-              })
-              .catch(() => {
-                setBusy("");
-                showToast("Could not clear offline storage", "cross");
-              });
-          }}
-          onContrast={() => {
-            setHighContrast(!highContrast);
-            showToast("Saved");
-          }}
-          onDataSaver={() => {
-            setDataSaver(!dataSaver);
-            showToast("Saved");
-          }}
-          onHow={() => setScreen("how-it-works")}
-          onLanguage={() => setScreen("language")}
-          onStates={() => setScreen("system-states")}
-          onTextSize={(value) => {
-            setTextSize(value);
-            showToast("Saved");
-          }}
-          onVoice={() => {
-            setVoiceOn(!voiceOn);
-            showToast("Saved");
-          }}
-          textSize={textSize}
-          voiceOn={voiceOn}
-        />
-      )}
-      {screen === "how-it-works" && (
-        <HowItWorks locale={locale} onBack={() => setScreen("settings")} />
-      )}
-      {screen === "system-states" && (
-        <SystemStates
-          onBack={() => setScreen("settings")}
-          onOpenFields={() => setScreen("fields")}
-          onOpenLocation={() => setScreen("location")}
-          onOpenQuestions={() => {
-            setQuestionStart(0);
-            setScreen("questions");
-          }}
-          onOpenSoilReview={() => setScreen("soil-review")}
-        />
-      )}
-      {flooding && <div className={`screen-flood ${fieldColor}`} />}
-      {toast && <StickerToast kind={toast.kind} message={toast.message} />}
-      {busy && <ActionLoading label={busy} />}
-    </main>
+            }}
+            onContrast={() => {
+              setHighContrast(!highContrast);
+              showToast("Saved");
+            }}
+            onDataSaver={() => {
+              setDataSaver(!dataSaver);
+              showToast("Saved");
+            }}
+            onHow={() => setScreen("how-it-works")}
+            onLanguage={() => setScreen("language")}
+            onStates={() => setScreen("system-states")}
+            onTextSize={(value) => {
+              setTextSize(value);
+              showToast("Saved");
+            }}
+            onVoice={() => {
+              setVoiceOn(!voiceOn);
+              showToast("Saved");
+            }}
+            textSize={textSize}
+            voiceOn={voiceOn}
+          />
+        )}
+        {screen === "how-it-works" && (
+          <HowItWorks locale={locale} onBack={() => setScreen("settings")} />
+        )}
+        {screen === "system-states" && (
+          <SystemStates
+            onBack={() => setScreen("settings")}
+            onOpenFields={() => setScreen("fields")}
+            onOpenLocation={() => setScreen("location")}
+            onOpenQuestions={() => {
+              setQuestionStart(0);
+              setScreen("questions");
+            }}
+            onOpenSoilReview={() => setScreen("soil-review")}
+          />
+        )}
+        {flooding && <div className={`screen-flood ${fieldColor}`} />}
+        {toast && <StickerToast kind={toast.kind} message={toast.message} />}
+        {busy && <ActionLoading label={busy} />}
+      </main>
+    </ScreenLocale.Provider>
   );
 }

@@ -81,3 +81,4 @@ Executed check counts belong in `docs/TEST_RESULTS.md`. Implementation alone doe
 - Localization gate remains open. Online match explanations, improvement hints and exclusion reasons use five-language templates. Rules suite passed (36). Hardcoded frontend copy and complete key parity still need work.
 - Replaced Gemini with Groq Vision (GROQ_API_KEY). Sarvam remains primary and manual entry is the final fallback.
 - Verification regression pass: 159 non-live backend tests passed. Corrected invalid feature flag handling and updated the enabled-default expectation. All 41 frontend tests and lint passed after the fix.
+- Phase 1 static gate: zero findings. TypeScript, lint, build, 41 frontend tests and 36 ranking tests passed. Runtime localization remains to be verified.

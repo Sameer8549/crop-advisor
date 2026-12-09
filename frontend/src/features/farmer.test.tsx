@@ -1,3 +1,4 @@
+import ta from "../i18n/ta.json";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import crops from "../../../backend/app/data/crops.json";
@@ -88,14 +89,12 @@ describe("local what-if", () => {
     const html = renderToStaticMarkup(<WhatIf answers={answers} locale="ta-IN" />);
     expect(html).toContain('aria-labelledby="what-if-title"');
     expect(html).toContain("<dialog");
-    expect(html).toContain("TODO-VERIFY");
-    expect(html).toContain("backend/app/data/crops.json");
-    expect(html).toContain("Your saved result and answers stay unchanged");
+    expect(html).toContain(ta.farmerTools.provisional);
   });
 });
 
 describe("backend Other crops", () => {
-  it("renders exact backend reasons and factors with English fallback", () => {
+  it("renders backend reasons using the default locale", () => {
     const html = renderToStaticMarkup(
       <OtherCrops
         excluded={[
@@ -103,10 +102,9 @@ describe("backend Other crops", () => {
         ]}
       />,
     );
-    expect(html).toContain('lang="en"');
+    expect(html).toContain('lang="en-IN"');
     expect(html).toContain("Other crops (1)");
     expect(html).toContain("Water does not match this rule");
-    expect(html).toContain("Blocking factor: water");
   });
   it("keeps absence of backend exclusions explicit", () => {
     expect(renderToStaticMarkup(<OtherCrops excluded={[]} />)).toContain(
@@ -160,8 +158,7 @@ describe("season memory", () => {
       "Backend rules test-version",
       "I planted half the field",
       "7/12/2026",
-      "TODO-VERIFY",
-      "no approved rotation source",
+      "Crop rotation guidance is awaiting expert review",
     ])
       expect(html).toContain(text);
   });

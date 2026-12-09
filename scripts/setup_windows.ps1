@@ -23,7 +23,7 @@ pnpm exec playwright install chromium webkit firefox
 Pop-Location
 
 $envFile = Join-Path $repoRoot 'backend\.env'
-foreach ($name in @('SARVAM_API_KEY','GNANI_API_KEY','GEMINI_API_KEY','DATA_GOV_IN_API_KEY')) {
+foreach ($name in @('SARVAM_API_KEY','GNANI_API_KEY','GROQ_API_KEY','DATA_GOV_IN_API_KEY')) {
   $present = (Test-Path $envFile) -and (Select-String -Path $envFile -Pattern "^$name=.+" -Quiet)
   Write-Output "$name=$(if ($present) { 'set' } else { 'missing' })"
 }

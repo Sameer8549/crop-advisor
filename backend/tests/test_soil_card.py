@@ -16,7 +16,7 @@ NOTES = {field: {"confidence": 0.95} for field in VALUES}
 @pytest.fixture
 def transport(monkeypatch):
     monkeypatch.setenv("SARVAM_API_KEY", "test-secret")
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
     original = httpx.AsyncClient
 
     def install(handler):
@@ -129,31 +129,32 @@ def test_poll_cap_no_resubmission(transport, monkeypatch):
     assert sum(r.method == "POST" for r in calls) == 1
 
 
-def test_gemini_documented_inline_schema_and_no_key_in_url(transport, monkeypatch):
-    monkeypatch.setenv("GEMINI_API_KEY", "gemini-test-secret")
+def test_groq_vision_request(transport, monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
 
-    def handle(request):
-        assert request.url == soil.GEMINI_URL
-        assert "key" not in request.url.params
-        assert request.headers["x-goog-api-key"] == "gemini-test-secret"
+    def handler(request):
+        assert request.url == soil.GROQ_URL
+        assert request.headers["Authorization"] == "Bearer test-key"
         body = json.loads(request.content)
-        assert body["contents"][0]["parts"][1]["inline_data"]["data"] == "aW1hZ2U="
-        config = body["generationConfig"]
-        assert config["responseJsonSchema"]["required"] == list(VALUES)
-        assert config["maxOutputTokens"] == 512
+        assert body["response_format"] == {"type": "json_object"}
+        image = body["messages"][0]["content"][1]["image_url"]["url"]
+        assert image.startswith("data:image/png;base64,")
         return httpx.Response(
             200,
             json={
-                "candidates": [
-                    {"finishReason": "STOP", "content": {"parts": [{"text": json.dumps(VALUES)}]}}
+                "choices": [
+                    {
+                        "finish_reason": "stop",
+                        "message": {"content": '{"n":20,"p":10,"k":30,"ph":7}'},
+                    }
                 ]
             },
         )
 
-    transport(handle)
-    result = soil._gemini_extract(b"image", "image/png")
-    assert result["ph"] == 6.5
-    assert result["confidence"] == {"overall": 0, "uncertain": list(VALUES)}
+    transport(handler)
+    result = soil._groq_extract(b"image", "image/png")
+    assert result["n"] == 20
+    assert result["ph"] == 7
 
 
 @pytest.mark.parametrize(
@@ -191,8 +192,8 @@ def test_input_limit_prevents_calls(image, mime):
     }
 
 
-def test_one_deadline_includes_sarvam_and_gemini(transport, monkeypatch):
-    monkeypatch.setenv("GEMINI_API_KEY", "gemini-test-secret")
+def test_one_deadline_includes_sarvam_and_groq(transport, monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "groq-test-secret")
     monkeypatch.setattr(soil, "TOTAL_TIMEOUT", 1.0)
     deadlines = []
     cancelled = []
@@ -202,7 +203,7 @@ def test_one_deadline_includes_sarvam_and_gemini(transport, monkeypatch):
         await asyncio.sleep(0)
         raise soil.SoilCardError("forced failure")
 
-    async def gemini(image, mime, deadline):
+    async def groq(image, mime, deadline):
         deadlines.append(deadline)
         try:
             await asyncio.sleep(5)
@@ -210,7 +211,7 @@ def test_one_deadline_includes_sarvam_and_gemini(transport, monkeypatch):
             cancelled.append(True)
 
     monkeypatch.setattr(soil, "_sarvam_async", sarvam)
-    monkeypatch.setattr(soil, "_gemini_async", gemini)
+    monkeypatch.setattr(soil, "_groq_async", groq)
     started = time.monotonic()
     assert soil.parse_soil_card(b"image", "card.png", "image/png") == {"fallback": "manual"}
     assert time.monotonic() - started < 3
@@ -256,7 +257,7 @@ async def test_sync_service_works_inside_existing_route_loop(transport):
 
 
 def test_invalid_injected_result_gets_manual_fallback(monkeypatch):
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
     invalid = {**VALUES, "n": True, "confidence": {"overall": 1, "uncertain": []}}
     assert soil.parse_soil_card(
         b"image", "card.png", "image/png", sarvam_call=lambda *args: invalid

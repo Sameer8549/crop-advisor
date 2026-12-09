@@ -43,7 +43,7 @@ def _budget(provider: str) -> None:
         "sarvam": settings.live_budget_sarvam,
         "gnani": settings.live_budget_gnani,
         "sarvam_translate": settings.live_budget_sarvam_translate,
-        "gemini": settings.live_test_budget,
+        "groq": settings.live_test_budget,
     }
     limit = limits.get(provider, settings.live_test_budget)
     counter = f"_CROP_ADVISOR_LIVE_{provider.upper()}_CALLS"

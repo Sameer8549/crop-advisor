@@ -70,7 +70,7 @@ def load_backend_env() -> dict[str, str]:
 
 
 def key_summary(env: dict[str, str]) -> str:
-    names = ("SARVAM_API_KEY", "GNANI_API_KEY", "GEMINI_API_KEY", "DATA_GOV_IN_API_KEY")
+    names = ("SARVAM_API_KEY", "GNANI_API_KEY", "GROQ_API_KEY", "DATA_GOV_IN_API_KEY")
     return ", ".join(f"{name}={'set' if env.get(name) else 'missing'}" for name in names)
 
 

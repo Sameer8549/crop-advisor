@@ -3,8 +3,6 @@
 Public NCERT fixture is a BLANK card: all test-value cells are empty.
 Positive extraction requires a real completed card with reviewed expected values.
 Docs: https://docs.sarvam.ai/api/api-guides-tutorials/document-intelligence/how-to/extract
-https://aistudio.google.com/api-reference/generate-content/generate-content
-https://aistudio.google.com/docs/models/gemini-3.5-flash-lite
 Doc-fetch evidence (2026-12-07): Sarvam .md pages returned web-tool
 "not accessible via this tool"; approved urllib fetch returned HTTP 403 Forbidden.
 HTML extraction, lifecycle and formats pages were accessible in web tool.
@@ -27,9 +25,7 @@ pytestmark = pytest.mark.live
 FIELDS = ("n", "p", "k", "ph")
 
 
-@pytest.mark.parametrize(
-    "provider,key", [("sarvam", "SARVAM_API_KEY"), ("gemini", "GEMINI_API_KEY")]
-)
+@pytest.mark.parametrize("provider,key", [("sarvam", "SARVAM_API_KEY"), ("groq", "GROQ_API_KEY")])
 def test_actual_blank_soil_extraction(provider, key, monkeypatch):
     _require_key(key)
     path = Path(__file__).parent / "fixtures" / "soil_card.jpg"
@@ -43,9 +39,7 @@ def test_actual_blank_soil_extraction(provider, key, monkeypatch):
     assert parsed.confidence.overall == 0
 
 
-@pytest.mark.parametrize(
-    "provider,key", [("sarvam", "SARVAM_API_KEY"), ("gemini", "GEMINI_API_KEY")]
-)
+@pytest.mark.parametrize("provider,key", [("sarvam", "SARVAM_API_KEY"), ("groq", "GROQ_API_KEY")])
 def test_actual_completed_soil_extraction(provider, key, monkeypatch):
     fixtures = Path(__file__).parent / "fixtures"
     image = fixtures / "soil_card_completed.jpg"
@@ -83,7 +77,7 @@ def extract_with_budget(provider, image, filename, mime, monkeypatch):
         result = (
             soil_card._sarvam_extract(image, filename, mime)
             if provider == "sarvam"
-            else soil_card._gemini_extract(image, mime)
+            else soil_card._groq_extract(image, mime)
         )
     except Exception as error:
         # Adapter errors are fixed safe messages; never include raw response or credentials.

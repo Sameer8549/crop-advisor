@@ -9,3 +9,4 @@ The [ICAR-CRIDA Gadag district contingency plan](https://www.icar-crida.res.in/C
 | Sunflower | Gadag, rabi, deep black soil | Current district guidance, rainfall and irrigation fit, duration and sowing window |
 
 The current rules engine does not scope rankings to districts. Keep these candidates out of ranking until suitable local rules and their sources are verified.
+FAO estimates sunflower crop water needs at 600 to 1,000 mm. That figure is crop water demand. The application uses rainfall bands and irrigation source, so these figures alone cannot establish sunflower fit scores. [FAO Water and Soil Requirements](https://www.fao.org/4/U3160E/u3160e04.htm)

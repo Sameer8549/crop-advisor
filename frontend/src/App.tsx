@@ -2157,7 +2157,7 @@ function HowItWorks({ locale, onBack }: { locale: Locale; onBack: () => void }) 
         <span className="hero-kicker">
           <Icon name="sprout" size={18} /> Clear guidance, not guesswork
         </span>
-        <h1>From your field to three useful choices</h1>
+        <h1>{(i18n[locale as keyof typeof i18n] ?? enI18n).screenHeadings.intro}</h1>
         <p>
           Crop Advisor combines well-tested farming rules with a small trained model to rank crops
           for your conditions.
@@ -2196,7 +2196,7 @@ function HowItWorks({ locale, onBack }: { locale: Locale; onBack: () => void }) 
         <article className="how-rules">
           <span>1</span>
           <div>
-            <h2>Farming rules come first</h2>
+            <h2>{(i18n[locale as keyof typeof i18n] ?? enI18n).screenHeadings.rules}</h2>
             <p>
               Crop, soil, rainfall, season and water relationships are encoded as clear rules that
               agronomy teams can inspect and update.
@@ -2206,7 +2206,7 @@ function HowItWorks({ locale, onBack }: { locale: Locale; onBack: () => void }) 
         <article className="how-model">
           <span>2</span>
           <div>
-            <h2>A small model helps rank ties</h2>
+            <h2>{(i18n[locale as keyof typeof i18n] ?? enI18n).screenHeadings.model}</h2>
             <p>
               When several crops fit, a small trained model helps order them. It does not invent
               advice or answer open-ended questions.
@@ -2216,7 +2216,7 @@ function HowItWorks({ locale, onBack }: { locale: Locale; onBack: () => void }) 
         <article className="how-data">
           <span>3</span>
           <div>
-            <h2>Only the data needed for the match</h2>
+            <h2>{(i18n[locale as keyof typeof i18n] ?? enI18n).screenHeadings.privacy}</h2>
             <p>
               Your answers, approximate location for rainfall and optional Soil Health Card values
               are used. Saved fields stay on this phone.
@@ -2226,7 +2226,7 @@ function HowItWorks({ locale, onBack }: { locale: Locale; onBack: () => void }) 
         <article className="how-guidance">
           <span>4</span>
           <div>
-            <h2>Guidance, not a guarantee</h2>
+            <h2>{(i18n[locale as keyof typeof i18n] ?? enI18n).screenHeadings.advice}</h2>
             <p>
               Weather, seed quality, pests and local practice can change an outcome. Check important
               decisions with your KVK or agriculture officer.
@@ -2299,7 +2299,7 @@ function SettingsScreen({
       <InnerHeader onBack={onBack} title="Settings" />
       <div className="settings-content">
         <section className="settings-group">
-          <h2>Language and access</h2>
+          <h2>{(i18n[locale as keyof typeof i18n] ?? enI18n).screenHeadings.access}</h2>
           <button className="settings-link" onClick={onLanguage} type="button">
             <span className="settings-icon">
               <Icon name="language" />
@@ -2343,7 +2343,7 @@ function SettingsScreen({
           />
         </section>
         <section className="settings-group">
-          <h2>Data</h2>
+          <h2>{(i18n[locale as keyof typeof i18n] ?? enI18n).screenHeadings.data}</h2>
           <BigSwitch
             checked={dataSaver}
             detail="Use fewer animations and less network data"
@@ -2362,7 +2362,7 @@ function SettingsScreen({
           </button>
         </section>
         <section className="settings-group">
-          <h2>About Crop Advisor</h2>
+          <h2>{(i18n[locale as keyof typeof i18n] ?? enI18n).screenHeadings.about}</h2>
           <button className="settings-link" onClick={onHow} type="button">
             <span className="settings-icon">
               <Icon name="eye" />

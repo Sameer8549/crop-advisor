@@ -109,5 +109,15 @@
   "analysing": {
     "title": "Reading your field…",
     "detail": "Matching soil, season, rainfall and water."
+  },
+  "screenHeadings": {
+    "intro": "From your field to three useful choices",
+    "rules": "Farming rules come first",
+    "model": "A small model helps rank ties",
+    "privacy": "Only the data needed for the match",
+    "advice": "Guidance, not a guarantee",
+    "access": "Language and access",
+    "data": "Data",
+    "about": "About Crop Advisor"
   }
 }

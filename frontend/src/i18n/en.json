@@ -105,5 +105,9 @@
     "confirm": "Looks right",
     "acid": "Acidity",
     "unread": "Could not read this card. Enter the readings manually."
+  },
+  "analysing": {
+    "title": "Reading your field…",
+    "detail": "Matching soil, season, rainfall and water."
   }
 }

@@ -70,3 +70,4 @@ Executed check counts belong in `docs/TEST_RESULTS.md`. Implementation alone doe
 - Field guides now link to IMD district advisories, TNAU millet research and the Gadag ICAR-CRIDA plan from Home.
 - Localized camera, extraction fallback and soil value review in all five UI languages. Farmers can upload an existing JPEG or PNG. Manual review uses the same pH interval (3 to 10) as extraction.
 - Implemented live microphone PCM streaming to Sarvam via a bounded backend WebSocket, interim transcript display, final tile matching, and recorded-answer REST fallback. TypeScript and production build passed. Live browser/provider streaming remains unverified.
+- The recommendation loading screen is localized in all five app languages and announces progress to assistive technology. Gemini fallback still requires a credential accepted by the configured endpoint.

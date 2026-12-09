@@ -1267,7 +1267,8 @@ function AnswerReview({
   );
 }
 
-function Analysing() {
+function Analysing({ locale }: { locale: Locale }) {
+  const text = (i18n[locale as keyof typeof i18n] ?? enI18n).analysing;
   return (
     <section className="analysing-screen screen">
       <div className="stripe-wipe">
@@ -1284,9 +1285,9 @@ function Analysing() {
         <span />
         <span />
       </div>
-      <div className="analysing-copy">
-        <h1>Reading your field…</h1>
-        <p>Matching soil, season, rainfall and water.</p>
+      <div className="analysing-copy" role="status">
+        <h1>{text.title}</h1>
+        <p>{text.detail}</p>
       </div>
     </section>
   );
@@ -2905,7 +2906,7 @@ export default function App() {
           onSubmit={() => setScreen("analysing")}
         />
       )}
-      {screen === "analysing" && <Analysing />}
+      {screen === "analysing" && <Analysing locale={locale} />}
       {screen === "results" && (
         <Results
           answers={answers}

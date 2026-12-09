@@ -262,3 +262,26 @@ def test_invalid_injected_result_gets_manual_fallback(monkeypatch):
     assert soil.parse_soil_card(
         b"image", "card.png", "image/png", sarvam_call=lambda *args: invalid
     ) == {"fallback": "manual"}
+
+
+@pytest.mark.parametrize(
+    ("status", "retry_after"),
+    [(429, None), (429, "120"), (503, None), (None, None)],
+)
+def test_groq_failure_returns_manual_without_retry(transport, monkeypatch, status, retry_after):
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    requests = []
+
+    def handle(request):
+        requests.append(str(request.url))
+        if str(request.url) == soil.SARVAM_EXTRACT_URL:
+            return httpx.Response(503)
+        assert str(request.url) == soil.GROQ_URL
+        if status is None:
+            raise httpx.ReadTimeout("internal provider detail", request=request)
+        headers = {"Retry-After": retry_after} if retry_after else {}
+        return httpx.Response(status, headers=headers, text="internal provider detail")
+
+    transport(handle)
+    assert soil.parse_soil_card(b"image", "card.png", "image/png") == {"fallback": "manual"}
+    assert requests == [soil.SARVAM_EXTRACT_URL, soil.GROQ_URL]

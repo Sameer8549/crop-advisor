@@ -4529,3 +4529,14 @@ button {
     transform: scale(1.08) translateX(1%);
   }
 }
+
+.grain-row { display: flex; align-items: end; justify-content: space-around; height: 30px; pointer-events: none; }
+.grain-row i { position: relative; height: 22px; width: 3px; background: var(--ink); transform-origin: bottom; }
+.grain-row i::before, .grain-row i::after { content: ""; position: absolute; width: 9px; height: 14px; background: var(--ink); border-radius: 90% 0; }
+.grain-row i::before { right: 2px; top: 6px; transform: scaleX(-1); }
+.grain-row i::after { left: 2px; top: -4px; }
+@keyframes grain-breeze { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  .app-shell:not(.data-saver):not(.high-contrast) .grain-row i { animation: grain-breeze 2s ease-in-out 2 alternate; }
+}
+.high-contrast .grain-row { visibility: hidden; }

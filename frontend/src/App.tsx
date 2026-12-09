@@ -2498,7 +2498,7 @@ function Home({
             {t.season}
           </div>
         </div>
-        <div className="header-furrows">
+        <div className="header-furrows" aria-hidden="true"><div className="grain-row">{Array.from({ length: 7 }, (_, i) => <i key={i} />)}</div>
           <span />
           <span />
           <span />
@@ -2520,15 +2520,16 @@ function Home({
       </div>
 
       <div className="home-actions">
+        <PrimaryButton extraClass="find-crop-button" onClick={onQuestions}>
+          {t.findCrop}
+        </PrimaryButton>
         <SowingForecast
           locale={locale}
           labels={(i18n[locale as keyof typeof i18n] ?? enI18n).weather}
           lat={coordinates?.lat}
           lon={coordinates?.lon}
         />
-        <PrimaryButton extraClass="find-crop-button" onClick={onQuestions}>
-          {t.findCrop}
-        </PrimaryButton>
+
         <div className="quiet-actions">
           <button onClick={onScan} type="button">
             <span className="quiet-icon scan-color">

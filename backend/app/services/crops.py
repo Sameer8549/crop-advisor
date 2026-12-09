@@ -135,27 +135,32 @@ def fit_label(score: float) -> str:
     return "Poor fit"
 
 
-def _match_word(value: float) -> str:
-    return "best match" if value == 1.0 else "acceptable match"
+def _copy(lang: str) -> dict:
+    catalog = json.loads((DATA_DIR / "recommendation_copy.json").read_text(encoding="utf-8"))
+    return catalog.get(lang.split("-")[0].lower(), catalog["en"])
 
 
-def _reason(
-    crop: dict[str, Any], request: RecommendationRequest, weights: dict[str, float]
-) -> tuple[str, list[str]]:
+def _crop_name(crop: dict, lang: str) -> str:
+    names = crop["names"]
+    return names.get(lang) or names.get(lang.split("-")[0]) or names["en"]
+
+
+def _reason(crop: dict, request: RecommendationRequest) -> tuple[str, list[str]]:
     values = request.model_dump()
-    templates = load_reasons()
+    copy = _copy(request.lang)
     why = []
     for factor in FACTORS:
         match = factor_score(crop, factor, values[factor])
         if match:
             why.append(
-                templates[factor].format(
-                    value=values[factor].title(),
-                    match=_match_word(match),
-                    crop=crop["names"]["en"],
+                copy["match"].format(
+                    factor=copy["factors"][factor],
+                    value=copy["values"][values[factor]],
+                    match=copy["best" if match == 1 else "partial"],
+                    crop=_crop_name(crop, request.lang),
                 )
             )
-    return " ".join(why) or "No selected factor is a verified match.", why
+    return " ".join(why) or copy["none"], why
 
 
 def _result(
@@ -165,11 +170,11 @@ def _result(
     ml_adjustment: float = 0.0,
 ) -> CropResult:
     score = round(score_crop(crop, request, weights) + ml_adjustment, 2)
-    reason, why = _reason(crop, request, weights)
+    reason, why = _reason(crop, request)
     season = request.season.value
     duration = crop["duration_days"]
     names = crop["names"]
-    display_names = {**names, request.lang: names.get(request.lang, names["en"])}
+    display_names = {**names, request.lang: _crop_name(crop, request.lang)}
     return CropResult(
         name=crop["names"]["en"],
         local=display_names,
@@ -196,6 +201,7 @@ def _result(
 def _improve(
     crops: list[dict[str, Any]], request: RecommendationRequest, weights: dict[str, float]
 ) -> list[ImproveHint]:
+    copy = _copy(request.lang)
     hints = []
     for water in OTHER_WATER:
         if water == request.water.value:
@@ -211,7 +217,12 @@ def _improve(
         )
         hints.append(
             ImproveHint(
-                option=water, factor="water", change=f"Try {water} water access", best_score=best
+                option=water,
+                factor="water",
+                change=copy["improve"].format(
+                    factor=copy["factors"]["water"], value=copy["values"][water]
+                ),
+                best_score=best,
             )
         )
     alternate = type(request)(
@@ -229,7 +240,9 @@ def _improve(
         ImproveHint(
             option=alternate.season.value,
             factor="season",
-            change=f"Try {alternate.season.value} season",
+            change=copy["improve"].format(
+                factor=copy["factors"]["season"], value=copy["values"][alternate.season.value]
+            ),
             best_score=best,
         )
     )
@@ -255,6 +268,7 @@ def recommend(
     results = [
         _result(crop, request, weights, adjustments.get(crop["id"], 0)) for crop in ranked[:3]
     ]
+    copy = _copy(request.lang)
     excluded = []
     for crop in crops:
         if crop["id"] in top_ids:
@@ -264,7 +278,10 @@ def recommend(
             excluded.append(
                 ExcludedCrop(
                     name=crop["names"]["en"],
-                    reason=f"{crop['names']['en']} is not scheduled for {request.season.value}.",
+                    reason=copy["season"].format(
+                        crop=_crop_name(crop, request.lang),
+                        value=copy["values"][request.season.value],
+                    ),
                     blocking_factor="season",
                 )
             )
@@ -277,7 +294,9 @@ def recommend(
             excluded.append(
                 ExcludedCrop(
                     name=crop["names"]["en"],
-                    reason=f"{crop['names']['en']} has a weak {blocking} match for this field.",
+                    reason=copy["weak"].format(
+                        crop=_crop_name(crop, request.lang), factor=copy["factors"][blocking]
+                    ),
                     blocking_factor=blocking,
                 )
             )

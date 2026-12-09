@@ -1,0 +1,172 @@
+{
+  "en": {
+    "match": "{crop}: {factor} ({value}) is a {match}.",
+    "best": "best match",
+    "partial": "partial match",
+    "none": "No selected factor matches.",
+    "season": "{crop} is outside the selected season ({value}).",
+    "weak": "{crop} has a weak match for {factor}.",
+    "improve": "Try {factor}: {value}.",
+    "factors": {
+      "soil": "Soil",
+      "season": "Season",
+      "rain": "Rainfall",
+      "water": "Water"
+    },
+    "values": {
+      "black": "Black / Regur",
+      "red": "Red",
+      "alluvial": "Alluvial",
+      "sandy": "Sandy",
+      "laterite": "Laterite",
+      "clay": "Clay",
+      "kharif": "Kharif",
+      "rabi": "Rabi",
+      "zaid": "Zaid",
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "rainfed": "Rainfed only",
+      "borewell": "Borewell",
+      "canal": "Canal",
+      "tank": "Tank or pond",
+      "drip": "Drip or sprinkler"
+    }
+  },
+  "hi": {
+    "match": "{crop} के लिए {factor} ({value}) {match} है।",
+    "best": "अच्छा मेल",
+    "partial": "आंशिक मेल",
+    "none": "चुनी गई कोई स्थिति मेल नहीं खाती।",
+    "season": "{crop} चुने हुए मौसम ({value}) के लिए तय नहीं है।",
+    "weak": "{crop} के लिए {factor} का मेल कमज़ोर है।",
+    "improve": "{factor} में {value} आज़माएँ।",
+    "factors": {
+      "soil": "मिट्टी",
+      "season": "बुवाई का मौसम",
+      "rain": "वर्षा",
+      "water": "पानी का स्रोत"
+    },
+    "values": {
+      "black": "काली मिट्टी / रेगुर",
+      "red": "लाल मिट्टी",
+      "alluvial": "जलोढ़ मिट्टी",
+      "sandy": "रेतीली मिट्टी",
+      "laterite": "लैटेराइट मिट्टी",
+      "clay": "चिकनी मिट्टी",
+      "kharif": "खरीफ",
+      "rabi": "रबी",
+      "zaid": "ज़ायद",
+      "low": "कम",
+      "medium": "मध्यम",
+      "high": "अधिक",
+      "rainfed": "केवल बारिश",
+      "borewell": "नलकूप",
+      "canal": "नहर",
+      "tank": "तालाब या पोखर",
+      "drip": "टपक या फव्वारा सिंचाई"
+    }
+  },
+  "kn": {
+    "match": "{crop} ಬೆಳೆಗೆ {factor} ({value}) {match}.",
+    "best": "ಉತ್ತಮ ಹೊಂದಾಣಿಕೆ",
+    "partial": "ಭಾಗಶಃ ಹೊಂದಾಣಿಕೆ",
+    "none": "ಆಯ್ದ ಯಾವುದೇ ಅಂಶ ಹೊಂದುವುದಿಲ್ಲ.",
+    "season": "ಆಯ್ದ ಹಂಗಾಮು ({value}) {crop} ಬೆಳೆಗೆ ಹೊಂದುವುದಿಲ್ಲ.",
+    "weak": "{crop} ಬೆಳೆಗೆ {factor} ಕಡಿಮೆ ಹೊಂದಾಣಿಕೆ ಹೊಂದಿದೆ.",
+    "improve": "{factor}: {value} ಪ್ರಯತ್ನಿಸಿ.",
+    "factors": {
+      "soil": "ಮಣ್ಣು",
+      "season": "ಬೆಳೆ ಹಂಗಾಮು",
+      "rain": "ಮಳೆ",
+      "water": "ನೀರಿನ ಮೂಲ"
+    },
+    "values": {
+      "black": "ಕಪ್ಪು ಮಣ್ಣು",
+      "red": "ಕೆಂಪು ಮಣ್ಣು",
+      "alluvial": "ಮೆಕ್ಕಲು ಮಣ್ಣು",
+      "sandy": "ಮರಳು ಮಣ್ಣು",
+      "laterite": "ಜಂಬಿಟ್ಟಿಗೆ ಮಣ್ಣು",
+      "clay": "ಜೇಡಿ ಮಣ್ಣು",
+      "kharif": "ಮುಂಗಾರು",
+      "rabi": "ಹಿಂಗಾರು",
+      "zaid": "ಬೇಸಿಗೆ",
+      "low": "ಕಡಿಮೆ",
+      "medium": "ಮಧ್ಯಮ",
+      "high": "ಹೆಚ್ಚು",
+      "rainfed": "ಮಳೆಯಾಶ್ರಿತ",
+      "borewell": "ಕೊಳವೆಬಾವಿ",
+      "canal": "ಕಾಲುವೆ",
+      "tank": "ಕೆರೆ ಅಥವಾ ಕೊಳ",
+      "drip": "ಹನಿ ಅಥವಾ ತುಂತುರು ನೀರಾವರಿ"
+    }
+  },
+  "ta": {
+    "match": "{crop} பயிருக்கு {factor} ({value}) {match}.",
+    "best": "சிறந்த பொருத்தம்",
+    "partial": "ஓரளவு பொருத்தம்",
+    "none": "தேர்ந்தெடுத்த எந்தக் காரணியும் பொருந்தவில்லை.",
+    "season": "{crop} பயிருக்கு தேர்ந்தெடுத்த பருவம் ({value}) பொருந்தவில்லை.",
+    "weak": "{crop} பயிருக்கு {factor} குறைவாகப் பொருந்துகிறது.",
+    "improve": "{factor}: {value} என்பதை முயலவும்.",
+    "factors": {
+      "soil": "மண்",
+      "season": "சாகுபடிப் பருவம்",
+      "rain": "மழையளவு",
+      "water": "நீர் ஆதாரம்"
+    },
+    "values": {
+      "black": "கரிசல் மண்",
+      "red": "செம்மண்",
+      "alluvial": "வண்டல் மண்",
+      "sandy": "மணற்பாங்கான மண்",
+      "laterite": "சரளை மண்",
+      "clay": "களிமண்",
+      "kharif": "காரிஃப்",
+      "rabi": "ரபி",
+      "zaid": "சைத்",
+      "low": "குறைவு",
+      "medium": "மிதமானது",
+      "high": "அதிகம்",
+      "rainfed": "மழைநீர் மட்டும்",
+      "borewell": "ஆழ்துளைக் கிணறு",
+      "canal": "கால்வாய்",
+      "tank": "ஏரி அல்லது குளம்",
+      "drip": "சொட்டு அல்லது தெளிப்பு நீர்ப்பாசனம்"
+    }
+  },
+  "te": {
+    "match": "{crop} పంటకు {factor} ({value}) {match}.",
+    "best": "మంచి సరిపోలిక",
+    "partial": "పాక్షిక సరిపోలిక",
+    "none": "ఎంచుకున్న అంశాలేవీ సరిపోలలేదు.",
+    "season": "{crop} పంటకు ఎంచుకున్న సీజన్ ({value}) సరిపోదు.",
+    "weak": "{crop} పంటకు {factor} సరిపోలిక తక్కువ.",
+    "improve": "{factor}: {value} ప్రయత్నించండి.",
+    "factors": {
+      "soil": "నేల",
+      "season": "సాగు కాలం",
+      "rain": "వర్షపాతం",
+      "water": "నీటి వనరు"
+    },
+    "values": {
+      "black": "నల్ల రేగడి నేల",
+      "red": "ఎర్ర నేల",
+      "alluvial": "ఒండ్రు నేల",
+      "sandy": "ఇసుక నేల",
+      "laterite": "లేటరైట్ నేల",
+      "clay": "బంకమట్టి",
+      "kharif": "ఖరీఫ్",
+      "rabi": "రబీ",
+      "zaid": "జాయిద్",
+      "low": "తక్కువ",
+      "medium": "మోస్తరు",
+      "high": "ఎక్కువ",
+      "rainfed": "వర్షాధారం మాత్రమే",
+      "borewell": "బోరుబావి",
+      "canal": "కాలువ",
+      "tank": "చెరువు లేదా కుంట",
+      "drip": "బిందు లేదా తుంపర సేద్యం"
+    }
+  }
+}

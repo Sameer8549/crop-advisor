@@ -78,3 +78,4 @@ Executed check counts belong in `docs/TEST_RESULTS.md`. Implementation alone doe
 - Low-match results now explain closest crops or an empty season in all five app languages. Additional crop fit values remain pending district-specific evidence.
 - Low-match improvement hints now use localized water and season labels when the backend provides the structured option. 159 non-live backend tests passed.
 - Result poster actions and crop navigation labels are translated in all five app languages.
+- Localization gate remains open. Online match explanations, improvement hints and exclusion reasons use five-language templates. Rules suite passed (36). Hardcoded frontend copy and complete key parity still need work.

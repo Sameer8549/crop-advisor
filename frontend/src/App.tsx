@@ -1701,19 +1701,22 @@ function ShareSheet({
 }
 
 function NoStrongMatch({
+  locale,
   crops,
   improve,
 }: {
+  locale: Locale;
   crops: CropResult[];
   improve: RecommendationResponse["improve"];
 }) {
+  const labels = (i18n[locale as keyof typeof i18n] ?? enI18n).noMatch;
   return (
     <section className="no-match-screen screen">
       <span className="review-icon">
         <Icon name="field" />
       </span>
-      <h1>No strong match yet</h1>
-      <p>These are the two closest crops for the field conditions you gave us.</p>
+      <h1>{labels.title}</h1>
+      <p>{crops.length ? labels.closest : labels.empty}</p>
       <div className="closest-crops">
         {crops.slice(0, 2).map((crop) => (
           <strong className={crop.tone} key={crop.name}>
@@ -1721,7 +1724,7 @@ function NoStrongMatch({
           </strong>
         ))}
       </div>
-      <h2>What would improve it</h2>
+      {improve.length > 0 && <h2>{labels.changes}</h2>}
       <div className="improve-chips">
         {improve.map((hint) => (
           <span key={hint.factor}>
@@ -1766,7 +1769,7 @@ function Results({
   if (noStrongMatch || strongMatches.length < 1)
     return (
       <>
-        <NoStrongMatch crops={crops} improve={improve} />
+        <NoStrongMatch locale={locale} crops={crops} improve={improve} />
         {farmerFeatureFlags.whatIf && <WhatIf answers={answers} locale={locale} />}
         {farmerFeatureFlags.otherCrops && <OtherCrops excluded={excluded} />}
       </>

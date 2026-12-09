@@ -75,3 +75,4 @@ Executed check counts belong in `docs/TEST_RESULTS.md`. Implementation alone doe
 - The four How it works explanations are localized in all five languages.
 - Settings labels, descriptions and text-size accessibility names are translated in all five locales.
 - Gemini completed-card live verification reran with backend/.env and returned HTTP 401. An accepted Gemini Developer API credential is required for positive live fallback verification.
+- Low-match results now explain closest crops or an empty season in all five app languages. Additional crop fit values remain pending district-specific evidence.

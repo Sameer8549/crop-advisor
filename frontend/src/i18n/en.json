@@ -143,5 +143,11 @@
     "howDetail": "Rules, model and your data",
     "connection": "Connection and permissions",
     "connectionDetail": "See every system message"
+  },
+  "noMatch": {
+    "title": "No strong match yet",
+    "closest": "Closest crops for the conditions you entered",
+    "empty": "No crops match the selected season.",
+    "changes": "Changes to consider"
   }
 }

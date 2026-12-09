@@ -30,7 +30,7 @@ export type RecommendationResponse = {
   }>;
   rules_version: string;
   no_strong_match: boolean;
-  improve: Array<{ factor: string; change: string; best_score: number }>;
+  improve: Array<{ factor: string; change: string; option?: string | null; best_score: number }>;
   ml_used: boolean;
   excluded: Array<{ name: string; reason: string; blocking_factor: string }>;
 };

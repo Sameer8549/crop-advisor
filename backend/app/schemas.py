@@ -90,6 +90,7 @@ class CropResult(BaseModel):
 
 
 class ImproveHint(BaseModel):
+    option: str | None = None
     factor: str
     change: str
     best_score: float

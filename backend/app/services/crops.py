@@ -210,7 +210,9 @@ def _improve(
             default=0,
         )
         hints.append(
-            ImproveHint(factor="water", change=f"Try {water} water access", best_score=best)
+            ImproveHint(
+                option=water, factor="water", change=f"Try {water} water access", best_score=best
+            )
         )
     alternate = type(request)(
         **{**request.model_dump(), "season": ADJACENT_SEASON[request.season.value]}
@@ -224,7 +226,12 @@ def _improve(
         default=0,
     )
     hints.append(
-        ImproveHint(factor="season", change=f"Try {alternate.season.value} season", best_score=best)
+        ImproveHint(
+            option=alternate.season.value,
+            factor="season",
+            change=f"Try {alternate.season.value} season",
+            best_score=best,
+        )
     )
     return sorted(hints, key=lambda hint: hint.best_score, reverse=True)[:3]
 

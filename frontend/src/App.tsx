@@ -1726,11 +1726,22 @@ function NoStrongMatch({
       </div>
       {improve.length > 0 && <h2>{labels.changes}</h2>}
       <div className="improve-chips">
-        {improve.map((hint) => (
-          <span key={hint.factor}>
-            <Icon name={hint.factor === "water" ? "water" : "calendar"} /> {hint.change}
-          </span>
-        ))}
+        {improve.map((hint) => {
+          const option = Object.keys(enumLabelMap).find((label) => apiEnum(label) === hint.option);
+          const field = fieldForm(locale).fields[hint.factor === "water" ? 3 : 1];
+          return (
+            <span key={hint.change}>
+              <Icon name={hint.factor === "water" ? "water" : "calendar"} />
+              {option && locale !== "en-IN" ? (
+                <>
+                  {field} · {optionText(locale, option)}
+                </>
+              ) : (
+                hint.change
+              )}
+            </span>
+          );
+        })}
       </div>
     </section>
   );

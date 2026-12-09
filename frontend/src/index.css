@@ -4530,14 +4530,72 @@ button {
   }
 }
 
-.grain-row { display: flex; align-items: end; justify-content: space-around; height: 30px; pointer-events: none; }
-.grain-row i { position: relative; height: 22px; width: 3px; background: var(--ink); transform-origin: bottom; }
-.grain-row i::before, .grain-row i::after { content: ""; position: absolute; width: 9px; height: 14px; background: var(--ink); border-radius: 90% 0; }
-.grain-row i::before { right: 2px; top: 6px; transform: scaleX(-1); }
-.grain-row i::after { left: 2px; top: -4px; }
-@keyframes grain-breeze { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
-@media (prefers-reduced-motion: no-preference) {
-  .app-shell:not(.data-saver):not(.high-contrast) .grain-row i { animation: grain-breeze 2s ease-in-out 2 alternate; }
+.grain-row {
+  display: flex;
+  align-items: end;
+  justify-content: space-around;
+  height: 30px;
+  pointer-events: none;
 }
-.high-contrast .grain-row { visibility: hidden; }
-.home-guides { margin-block: 1.5rem; padding: 1rem; border: var(--border); border-radius: var(--radius-tile); } .home-guides summary, .home-guides a { padding-block: .75rem; min-height: 48px; line-height: 1.7; } .home-guides summary { cursor: pointer; font-weight: 700; } .home-guides a { display: block; overflow-wrap: anywhere; text-decoration: underline; }
+.grain-row i {
+  position: relative;
+  height: 22px;
+  width: 3px;
+  background: var(--ink);
+  transform-origin: bottom;
+}
+.grain-row i::before,
+.grain-row i::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 14px;
+  background: var(--ink);
+  border-radius: 90% 0;
+}
+.grain-row i::before {
+  right: 2px;
+  top: 6px;
+  transform: scaleX(-1);
+}
+.grain-row i::after {
+  left: 2px;
+  top: -4px;
+}
+@keyframes grain-breeze {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(8deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app-shell:not(.data-saver):not(.high-contrast) .grain-row i {
+    animation: grain-breeze 2s ease-in-out 2 alternate;
+  }
+}
+.high-contrast .grain-row {
+  visibility: hidden;
+}
+.home-guides {
+  margin-block: 1.5rem;
+  padding: 1rem;
+  border: var(--border);
+  border-radius: var(--radius-tile);
+}
+.home-guides summary,
+.home-guides a {
+  padding-block: 0.75rem;
+  min-height: 48px;
+  line-height: 1.7;
+}
+.home-guides summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.home-guides a {
+  display: block;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+}

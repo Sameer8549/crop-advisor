@@ -171,12 +171,12 @@ describe("season memory", () => {
     expect(html).toContain("No farmer check-in saved yet");
     expect(html).not.toContain("Kharif");
   });
-  it("keeps feature defaults off pending integration acceptance", () => {
+  it("enables farmer features by default", () => {
     expect(farmerFeatureFlags).toEqual({
-      whatIf: false,
-      otherCrops: false,
-      seasonMemory: false,
-      sowingForecast: false,
+      whatIf: true,
+      otherCrops: true,
+      seasonMemory: true,
+      sowingForecast: true,
     });
   });
 });

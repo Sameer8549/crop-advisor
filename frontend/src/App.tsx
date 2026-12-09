@@ -2197,40 +2197,28 @@ function HowItWorks({ locale, onBack }: { locale: Locale; onBack: () => void }) 
           <span>1</span>
           <div>
             <h2>{(i18n[locale as keyof typeof i18n] ?? enI18n).screenHeadings.rules}</h2>
-            <p>
-              Crop, soil, rainfall, season and water relationships are encoded as clear rules that
-              agronomy teams can inspect and update.
-            </p>
+            <p>{(i18n[locale as keyof typeof i18n] ?? enI18n).howBody.rules}</p>
           </div>
         </article>
         <article className="how-model">
           <span>2</span>
           <div>
             <h2>{(i18n[locale as keyof typeof i18n] ?? enI18n).screenHeadings.model}</h2>
-            <p>
-              When several crops fit, a small trained model helps order them. It does not invent
-              advice or answer open-ended questions.
-            </p>
+            <p>{(i18n[locale as keyof typeof i18n] ?? enI18n).howBody.model}</p>
           </div>
         </article>
         <article className="how-data">
           <span>3</span>
           <div>
             <h2>{(i18n[locale as keyof typeof i18n] ?? enI18n).screenHeadings.privacy}</h2>
-            <p>
-              Your answers, approximate location for rainfall and optional Soil Health Card values
-              are used. Saved fields stay on this phone.
-            </p>
+            <p>{(i18n[locale as keyof typeof i18n] ?? enI18n).howBody.data}</p>
           </div>
         </article>
         <article className="how-guidance">
           <span>4</span>
           <div>
             <h2>{(i18n[locale as keyof typeof i18n] ?? enI18n).screenHeadings.advice}</h2>
-            <p>
-              Weather, seed quality, pests and local practice can change an outcome. Check important
-              decisions with your KVK or agriculture officer.
-            </p>
+            <p>{(i18n[locale as keyof typeof i18n] ?? enI18n).howBody.guidance}</p>
           </div>
         </article>
       </div>

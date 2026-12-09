@@ -119,5 +119,11 @@
     "access": "Language and access",
     "data": "Data",
     "about": "About Crop Advisor"
+  },
+  "howBody": {
+    "rules": "Agronomy teams can review and update the rules for soil, season, rainfall and water.",
+    "model": "With soil test values, a trained model can adjust scores for crops it knows.",
+    "data": "The app uses your answers, approximate location for rainfall and optional soil test readings.",
+    "guidance": "Weather, seed quality, pests and local practice affect results. Check important decisions with your KVK or agriculture officer."
   }
 }

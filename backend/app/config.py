@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     live_budget_sarvam: int = Field(default=60, ge=1, le=200)
     live_budget_gnani: int = Field(default=60, ge=1, le=200)
     live_budget_sarvam_translate: int = Field(default=60, ge=1, le=200)
-    feature_realtime_voice: bool = False
+    feature_realtime_voice: bool = True
     feature_what_if: bool = True
     feature_offline_sync: bool = True
     feature_why_not: bool = True

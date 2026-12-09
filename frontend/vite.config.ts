@@ -25,7 +25,10 @@ export default defineConfig(({ mode }) => {
       "/stats",
       "/health",
       "/ready",
-    ].map((route) => [route, backendTarget]),
+    ].map((route) => [
+      route,
+      route === "/voice" ? { target: backendTarget, ws: true } : backendTarget,
+    ]),
   );
 
   return {

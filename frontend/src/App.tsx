@@ -1,3 +1,4 @@
+import { liveSpeech } from "./api/liveSpeech";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { startOfflineQueue, clearOfflineData, queueFieldSync } from "./api/offlineQueue";
 import { SowingForecast } from "./features/SowingForecast";
@@ -823,6 +824,7 @@ function QuestionFlow({
     }
     const controller = new AbortController();
     capture.current = controller;
+    let realtime: ReturnType<typeof liveSpeech> | undefined;
     let stream: MediaStream | undefined;
     let timer: number | undefined;
     setVoiceState("requesting");
@@ -830,6 +832,13 @@ function QuestionFlow({
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       if (controller.signal.aborted) return;
+      try {
+        realtime = liveSpeech(stream, locale, key, (text) => {
+          if (!controller.signal.aborted) setTranscript(text);
+        });
+      } catch {
+        /* REST capture remains available. */
+      }
       const recorder = new MediaRecorder(stream);
       recorderRef.current = recorder;
       const audio = await new Promise<Blob>((resolve, reject) => {
@@ -848,7 +857,8 @@ function QuestionFlow({
       stream.getTracks().forEach((track) => track.stop());
       if (controller.signal.aborted) return;
       setVoiceState("processing");
-      const result = await transcribe(audio, locale, key, controller.signal);
+      const result =
+        (await realtime?.finish()) ?? (await transcribe(audio, locale, key, controller.signal));
       if (controller.signal.aborted) return;
       setTranscript(result.transcript || "");
       if (result.matched?.field === key)
@@ -860,6 +870,7 @@ function QuestionFlow({
     } catch {
       if (!controller.signal.aborted) setVoiceState("denied");
     } finally {
+      realtime?.close();
       window.clearTimeout(timer);
       stream?.getTracks().forEach((track) => track.stop());
       if (capture.current === controller) {
